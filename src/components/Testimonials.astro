@@ -1,0 +1,117 @@
+---
+import { quotes } from '../data/content';
+
+// Three copies of the list so the carousel can loop seamlessly in both directions.
+const loop = [...quotes, ...quotes, ...quotes];
+---
+
+<section id="testimonials" class="testimonials">
+	<div class="head">
+		<h2 class="h2 balance">In Our Clients’ Words</h2>
+		<p class="lead">Real stories from the people and families we have stood beside.</p>
+	</div>
+
+	<div class="viewport" data-carousel aria-roledescription="carousel">
+		<div class="track" data-track>
+			{
+				loop.map((q, j) => (
+					<article class:list={['card', { 'is-active': j === quotes.length }]} data-card={j} aria-hidden={j !== quotes.length ? 'true' : undefined}>
+						<div class="card-inner">
+							<svg aria-hidden="true" width="40" height="30" viewBox="0 0 40 30" fill="#1C2D4C">
+								<path d="M0 30V17C0 7 5 1 15 0v6C9 7 7 11 7 16h8v14zM22 30V17C22 7 27 1 37 0v6c-6 1-8 5-8 10h8v14z" />
+							</svg>
+							<blockquote>{q.text}</blockquote>
+							<span class="name">{q.name}</span>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="dots">
+		{
+			quotes.map((_, i) => (
+				<button type="button" class="dot-btn" data-dot={i} aria-label={`Show testimonial ${i + 1}`}>
+					<span class:list={['dot', { 'is-active': i === 0 }]}>
+						<span class="dot-bar" data-dot-bar />
+					</span>
+				</button>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.testimonials { overflow: hidden; padding: clamp(64px, 8vw, 120px) 0; }
+	.head {
+		max-width: 1100px;
+		margin: 0 auto clamp(40px, 5vw, 64px);
+		padding: 0 var(--gutter);
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 18px;
+	}
+	.balance { text-wrap: balance; }
+	.head .lead { max-width: 560px; }
+
+	.viewport { touch-action: pan-y; user-select: none; }
+	.track {
+		--k: 4;
+		display: flex;
+		gap: 24px;
+		transition: transform 1s var(--ease-soft);
+		/* Step equals the card width + gap so the active card stays centred at every viewport width. */
+		transform: translateX(calc(50% - min(1040px, 84vw) / 2 - var(--k) * (min(1040px, 84vw) + 24px)));
+	}
+	.track.no-anim, .track.no-anim .card { transition: none; }
+	.card {
+		flex: none;
+		width: min(1040px, 84vw);
+		border-radius: 24px;
+		background: var(--mist);
+		padding: clamp(28px, 5vw, 72px);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		cursor: grab;
+		opacity: 0.35;
+		transition: opacity .8s var(--ease-soft);
+	}
+	.card.is-active { opacity: 1; }
+	.card-inner { display: flex; flex-direction: column; gap: clamp(22px, 2.4vw, 32px); }
+	blockquote {
+		margin: 0;
+		font-family: var(--display);
+		font-weight: 400;
+		font-size: clamp(18px, 1.6vw, 23px);
+		line-height: 1.55;
+		letter-spacing: -0.005em;
+		color: var(--ink);
+		max-width: 860px;
+		text-wrap: pretty;
+	}
+	.name { font-size: 18px; font-weight: 500; color: var(--ink); }
+
+	.dots {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+		margin-top: clamp(40px, 5vw, 64px);
+	}
+	.dot-btn { background: none; border: none; padding: 10px 0; cursor: pointer; display: flex; }
+	.dot {
+		display: block;
+		height: 8px;
+		width: 12px;
+		border-radius: 8px;
+		overflow: hidden;
+		background: #cfd6e3;
+		transition: width .5s var(--ease-out);
+	}
+	.dot.is-active { width: 64px; }
+	.dot-bar { display: block; height: 100%; width: 0%; background: var(--navy); border-radius: 8px; }
+</style>

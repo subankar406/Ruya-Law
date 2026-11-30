@@ -1,0 +1,60 @@
+---
+import { pillars } from '../data/content';
+---
+
+<section id="pillars" class="pillars">
+	<div class="grid">
+		<div class="intro">
+			<span class="intro-title">Our Approach</span>
+			<p>We hear your story, explain your options, and stand beside you.</p>
+		</div>
+		<div class="list">
+			{
+				pillars.map((word, i) => (
+					<div class="row" data-reveal="up">
+						<span class:list={['word', { accent: i === pillars.length - 1 }]}>{word}</span>
+						<span class="num">{String(i + 1).padStart(2, '0')}</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.pillars { padding: var(--section-y) var(--gutter) 0; }
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+		gap: clamp(16px, 4vw, 40px);
+	}
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		max-width: 360px;
+		padding-top: clamp(0px, 1.6vw, 24px);
+	}
+	.intro-title { font-family: var(--display); font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; color: var(--ink); }
+	.intro p { font-size: 16px; line-height: 1.6; color: var(--body); margin: 0; text-wrap: pretty; }
+	.list { display: flex; flex-direction: column; }
+	.row {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 16px;
+		padding: clamp(14px, 1.6vw, 20px) 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.row:last-child { border-bottom: none; }
+	.word {
+		font-family: var(--display);
+		font-size: clamp(52px, 7vw, 112px);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.025em;
+		color: var(--ink);
+	}
+	.word.accent { color: var(--navy); }
+	.num { font-size: 14px; color: var(--muted); padding-top: 10px; }
+</style>

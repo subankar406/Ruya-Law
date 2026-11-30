@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import heroImg from '../assets/hero-rushda.jpg';
+import Button from './Button.astro';
+---
+
+<section id="top" class="hero" data-hero>
+	<Image
+		src={heroImg}
+		alt="Rushda Pathan, founder of RUYA LAW"
+		class="hero-img"
+		widths={[640, 960, 1400]}
+		sizes="(max-width: 639px) 100vw, (max-width: 999px) 70vw, 60vw"
+		loading="eager"
+		fetchpriority="high"
+		data-parallax
+	/>
+	<div class="hero-shade" aria-hidden="true"></div>
+	<div class="hero-inner">
+		<h1 class="hero-title" data-words>
+			<span class="nowrap">Your Story</span>
+			<span>Matters.</span>
+		</h1>
+		<p class="hero-sub">More Than Legal Representation,<br />A Commitment to You.</p>
+		<div class="hero-ctas">
+			<Button variant="white" href="#contact">Contact Us</Button>
+			<Button variant="glass" href="#practice">Practice Areas</Button>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		margin: 84px clamp(8px, 1.6vw, 16px) 0;
+		border-radius: 24px;
+		overflow: hidden;
+		clip-path: inset(0 round 24px);
+		isolation: isolate;
+		transform: translateZ(0);
+		transform-origin: 50% 0%;
+		background: var(--navy);
+		min-height: calc(100svh - 100px);
+		display: flex;
+		flex-direction: column;
+		color: #fff;
+	}
+	.hero :global(.hero-img) {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: min(60%, 980px);
+		height: 100%;
+		object-fit: cover;
+		object-position: 60% 22%;
+		transform: scale(1.12);
+		will-change: transform;
+		-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+		mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+	}
+	.hero-shade {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(90deg, rgba(28, 45, 76, 0.96) 0%, rgba(28, 45, 76, 0.72) 42%, rgba(28, 45, 76, 0) 70%),
+			linear-gradient(0deg, rgba(28, 45, 76, 0.95) 0%, rgba(28, 45, 76, 0.6) 18%, rgba(28, 45, 76, 0) 40%);
+	}
+	.hero-inner {
+		position: relative;
+		flex: 1;
+		width: 100%;
+		padding: clamp(28px, 3vw, 40px) clamp(20px, 3vw, 40px);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: clamp(18px, 2.2vw, 28px);
+	}
+	.hero-title {
+		font-family: var(--display);
+		font-weight: 500;
+		font-size: clamp(46px, 6.6vw, 108px);
+		line-height: 0.98;
+		letter-spacing: -0.02em;
+		margin: 0;
+		color: #fff;
+	}
+	.hero-title span { display: block; }
+	.hero-title .nowrap { white-space: nowrap; }
+	.hero-sub {
+		font-size: clamp(18px, 1.6vw, 22px);
+		line-height: 1.5;
+		margin: 0;
+		color: var(--on-navy);
+		max-width: 520px;
+	}
+	.hero-ctas { display: flex; gap: 12px 16px; flex-wrap: wrap; margin-top: 8px; }
+
+	@media (max-width: 999px) {
+		.hero { margin-top: 80px; }
+		.hero :global(.hero-img) { width: 70%; }
+	}
+	@media (max-width: 639px) {
+		.hero { margin-top: 76px; }
+		.hero :global(.hero-img) {
+			width: 100%;
+			object-position: 62% 15%;
+			-webkit-mask-image: none;
+			mask-image: none;
+		}
+		.hero-shade {
+			background: linear-gradient(0deg, rgba(28, 45, 76, 0.97) 0%, rgba(28, 45, 76, 0.9) 38%, rgba(28, 45, 76, 0.35) 70%, rgba(28, 45, 76, 0.15) 100%);
+		}
+		.hero-inner { justify-content: flex-end; }
+	}
+</style>

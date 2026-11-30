@@ -1,0 +1,37 @@
+---
+/**
+ * Pill button with the animated arrow box.
+ * - Renders an <a> when `href` is set, otherwise a <button>.
+ * - `toggle` swaps the arrow for a +/− icon (used by "Read more" toggles).
+ */
+interface Props {
+	variant: 'white' | 'glass' | 'dark' | 'light';
+	href?: string;
+	external?: boolean;
+	toggle?: boolean;
+	class?: string;
+	[key: string]: unknown;
+}
+
+const { variant, href, external, toggle, class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href
+	? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) }
+	: { type: 'button' };
+---
+
+<Tag class:list={['btn', `btn--${variant}`, cls]} {...linkAttrs} {...rest}>
+	<span data-btn-label><slot /></span>
+	<span class="btn-box">
+		{
+			toggle ? (
+				<span data-btn-icon>+</span>
+			) : (
+				<>
+					<span class="btn-arrow-1">→</span>
+					<span class="btn-arrow-2" aria-hidden="true">→</span>
+				</>
+			)
+		}
+	</span>
+</Tag>

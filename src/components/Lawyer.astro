@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/rushda-courts.jpg';
+import Button from './Button.astro';
+import { bio } from '../data/content';
+---
+
+<section id="rushda" class="lawyer">
+	<div class="grid">
+		<div class="copy">
+			<h2 class="h2">
+				<span class="muted">For Rushda Pathan, practicing law isn’t just a career, </span><span class="accent">it’s a personal calling.</span>
+			</h2>
+			<div class="bio" data-reveal="up">
+				{
+					bio.map((p, i) => (
+						<p data-bio-extra={i > 0 ? '' : undefined} hidden={i > 0}>
+							{p}
+						</p>
+					))
+				}
+			</div>
+			<Button variant="light" toggle class="bio-toggle" data-bio-toggle aria-expanded="false">Read more</Button>
+		</div>
+
+		<figure class="figure">
+			<div class="frame">
+				<div class="frame-line" aria-hidden="true"></div>
+				<div class="photo" data-reveal="img">
+					<Image src={portrait} alt="Rushda Pathan at the Calgary Courts Centre" widths={[400, 800, 1200]} sizes="(max-width: 639px) 90vw, 400px" />
+				</div>
+			</div>
+			<figcaption>
+				<span class="name">Rushda Pathan</span>
+				<span class="role">Barrister &amp; Solicitor | Founder, RUYA LAW</span>
+				<span class="langs">Languages Spoken: English, Urdu, Hindi, and Gujarati.</span>
+			</figcaption>
+		</figure>
+	</div>
+</section>
+
+<style>
+	.lawyer { padding: var(--section-y) var(--gutter); }
+	.grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+		gap: clamp(32px, 6vw, 110px);
+		align-items: start;
+	}
+	.copy {
+		display: flex;
+		flex-direction: column;
+		gap: clamp(26px, 3vw, 40px);
+		padding-top: clamp(0px, 3vw, 40px);
+	}
+	.muted { color: var(--soft); }
+	.accent { color: var(--navy); }
+	.bio { display: flex; flex-direction: column; gap: 20px; max-width: 640px; }
+	.bio p {
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.55;
+		color: var(--body);
+		margin: 0;
+		text-wrap: pretty;
+	}
+	.copy :global(.bio-toggle) { align-self: flex-start; }
+
+	.figure {
+		margin: 0;
+		justify-self: end;
+		width: 100%;
+		max-width: 400px;
+		position: sticky;
+		top: 104px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.frame { position: relative; padding: 0 14px 14px 0; }
+	.frame-line {
+		position: absolute;
+		inset: 14px 0 0 14px;
+		border: 1.5px solid var(--navy);
+		border-radius: 24px;
+	}
+	.photo {
+		position: relative;
+		aspect-ratio: 4 / 5;
+		overflow: hidden;
+		background: var(--mist);
+		border-radius: 24px;
+	}
+	.photo :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 100%;
+		scale: 1.45;
+		transform-origin: 68% 58%;
+		display: block;
+	}
+	figcaption { display: flex; flex-direction: column; gap: 4px; }
+	.name {
+		font-family: var(--display);
+		font-size: clamp(22px, 2vw, 28px);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--ink);
+	}
+	.role { font-size: 16px; color: var(--body); }
+	.langs { font-size: 15px; color: var(--body); margin-top: 10px; }
+
+	@media (max-width: 999px) {
+		.grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+	}
+	@media (max-width: 639px) {
+		.grid { grid-template-columns: minmax(0, 1fr); }
+		.figure { position: relative; top: auto; order: -1; justify-self: start; }
+	}
+</style>

@@ -1,0 +1,83 @@
+---
+import Button from './Button.astro';
+import { areas } from '../data/content';
+---
+
+<section id="practice" class="practice">
+	<h2 class="h2 title">Practice Areas</h2>
+	<div class="grid">
+		{
+			areas.map((a, i) => (
+				<article class="area" data-reveal="up" data-area>
+					<div class="icon">
+						<img src={a.icon} alt="" width="124" height="124" loading="lazy" />
+					</div>
+					<h3>{a.title}</h3>
+					<p class="tagline">{a.tagline}</p>
+					<p class="body" id={`area-body-${i}`} data-area-body hidden>
+						{a.body}
+					</p>
+					<Button variant="light" toggle class="area-toggle" data-area-toggle aria-expanded="false" aria-controls={`area-body-${i}`}>
+						Read more
+					</Button>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.practice { padding: var(--section-y) var(--gutter); }
+	.title { margin: 0 0 clamp(40px, 5vw, 64px); text-align: center; }
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: clamp(56px, 7vw, 96px) clamp(32px, 5vw, 72px);
+	}
+	.area {
+		grid-column: span 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 12px;
+		align-self: start;
+	}
+	/* Two centered on the first row, three on the second */
+	.area:nth-child(1) { grid-column: 2 / span 2; }
+	.area:nth-child(2) { grid-column: 4 / span 2; }
+	.icon { width: clamp(96px, 8vw, 124px); aspect-ratio: 1; margin-bottom: 4px; }
+	.icon img { width: 100%; height: 100%; display: block; }
+	h3 {
+		font-family: var(--display);
+		font-weight: 500;
+		font-size: clamp(20px, 1.7vw, 24px);
+		letter-spacing: -0.005em;
+		line-height: 1.2;
+		margin: 0;
+		color: var(--ink);
+	}
+	.tagline {
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--navy);
+		margin: 0;
+		max-width: 300px;
+		min-height: 3em;
+		text-wrap: balance;
+	}
+	.body {
+		font-size: 15px;
+		line-height: 1.65;
+		color: var(--body);
+		margin: 6px 0 0;
+		max-width: 420px;
+		text-wrap: pretty;
+	}
+	.area :global(.area-toggle) { margin-top: 6px; }
+
+	@media (max-width: 639px) {
+		.grid { grid-template-columns: minmax(0, 1fr); }
+		.area, .area:nth-child(1), .area:nth-child(2) { grid-column: auto; }
+	}
+</style>

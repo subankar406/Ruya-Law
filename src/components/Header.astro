@@ -1,0 +1,186 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Button from './Button.astro';
+import { nav } from '../data/content';
+---
+
+<header class="site-header">
+	<div class="bar">
+		<a href="#top" class="brand">
+			<span class="brand-mark">
+				<Image src={logo} alt="" height={48} densities={[1, 2]} loading="eager" />
+			</span>
+			<span class="brand-name">RUYA LAW</span>
+		</a>
+
+		<nav class="nav-wide" aria-label="Primary">
+			{
+				nav.map((item) => (
+					<a class="ul-link" href={item.href}>
+						{item.label}
+						<span class="ul-1" />
+						<span class="ul-2" />
+					</a>
+				))
+			}
+			<Button variant="dark" href="#contact">Contact Us</Button>
+		</nav>
+
+		<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+			<span></span>
+			<span></span>
+		</button>
+	</div>
+
+	<div class="mobile-menu" id="mobile-menu" data-menu>
+		<div class="mobile-menu-inner">
+			<nav class="mobile-nav" aria-label="Mobile">
+				{nav.map((item) => <a href={item.href} data-menu-close>{item.label}</a>)}
+				<a href="#contact" class="mobile-cta" data-menu-close>
+					Contact Us<span>→</span>
+				</a>
+			</nav>
+		</div>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 30;
+		background: rgba(255, 255, 255, 0.92);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+	.bar {
+		padding: clamp(12px, 1.6vw, 18px) var(--gutter);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+	}
+	.brand { display: flex; align-items: center; gap: 12px; flex: none; }
+	.brand-mark {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.brand-mark :global(img) { width: 48px; height: 48px; object-fit: cover; object-position: left; }
+	.brand-name { font-size: 20px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+
+	/* Desktop nav (>= 1000px) */
+	.nav-wide {
+		display: flex;
+		align-items: center;
+		gap: clamp(16px, 2.6vw, 40px);
+		flex-wrap: wrap;
+		font-size: 17px;
+	}
+	.ul-link {
+		position: relative;
+		white-space: nowrap;
+		padding-bottom: 5px;
+		overflow: hidden;
+		display: inline-block;
+	}
+	.ul-1, .ul-2 {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1.5px;
+		background: var(--navy);
+		transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+	}
+	.ul-1 { transition-delay: .12s; }
+	.ul-2 { transform: translateX(-101%); }
+	@media (hover: hover) {
+		.ul-link:hover .ul-1 { transform: translateX(101%); transition-delay: 0s; }
+		.ul-link:hover .ul-2 { transform: translateX(0); transition-delay: .12s; }
+	}
+
+	/* Hamburger + dropdown (< 1000px) */
+	.menu-btn {
+		width: 44px;
+		height: 44px;
+		border-radius: 8px;
+		border: none;
+		background: var(--navy);
+		cursor: pointer;
+		display: none;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		padding: 0;
+	}
+	.menu-btn span {
+		display: block;
+		width: 18px;
+		height: 1.5px;
+		background: #fff;
+		transition: transform .35s var(--ease-soft);
+	}
+	.menu-btn[aria-expanded='true'] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+	.menu-btn[aria-expanded='true'] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+	.mobile-menu {
+		display: none;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows .5s var(--ease-soft);
+	}
+	.mobile-menu.is-open { grid-template-rows: 1fr; }
+	.mobile-menu-inner { overflow: hidden; min-height: 0; }
+	.mobile-nav {
+		display: flex;
+		flex-direction: column;
+		padding: 4px var(--gutter) 24px;
+		border-top: 1px solid #e6e9ef;
+	}
+	.mobile-nav a:not(.mobile-cta) {
+		padding: 16px 0;
+		font-family: var(--display);
+		font-size: 24px;
+		font-weight: 500;
+		color: var(--ink);
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.mobile-cta {
+		margin-top: 20px;
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		white-space: nowrap;
+		background: var(--navy);
+		color: #fff;
+		padding: 6px 6px 6px 18px;
+		border-radius: 8px;
+		font-size: 16px;
+		font-weight: 500;
+	}
+	.mobile-cta:hover { color: #fff; }
+	.mobile-cta span {
+		width: 34px;
+		height: 34px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.16);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	@media (max-width: 999px) {
+		.nav-wide { display: none; }
+		.menu-btn { display: flex; }
+		.mobile-menu { display: grid; }
+	}
+</style>

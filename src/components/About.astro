@@ -1,0 +1,117 @@
+---
+import Monogram from './Monogram.astro';
+
+const cards = [
+	{
+		title: 'Who We Are',
+		body: 'Whether you are navigating complex immigration proceedings, closing on a residential or commercial property, building or growing your business, securing your family’s legacy, or recovering from an accident, we provide dedicated support every step of the way.',
+		dark: false,
+	},
+	{
+		title: 'Our Mission',
+		body: 'RUYA LAW provides legal services that are accessible, affordable, and effective. We push boundaries, work hard, and strive for results that make a difference.',
+		dark: true,
+	},
+];
+---
+
+<section id="about" class="about">
+	<div class="wrap">
+		<div class="head">
+			<h2 class="h2 balance">
+				Legal challenges are personal,<br class="br-wide" /> and your guidance should be <span class="accent">too.</span>
+			</h2>
+			<p class="sub">At RUYA LAW, we believe legal representation must be transparent, accessible, and results-focused.</p>
+		</div>
+		<div class="cards">
+			{
+				cards.map((c) => (
+					<div class:list={['card', { 'card--dark': c.dark }]} data-reveal="up">
+						<Monogram class="card-mark" stroke={c.dark ? '#fff' : '#1C2D4C'} strokeWidth={0.7} />
+						<h3>{c.title}</h3>
+						<p>{c.body}</p>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.about { background: #fff; }
+	.wrap { padding: var(--section-y) var(--gutter); }
+	.head {
+		max-width: 1100px;
+		margin: 0 auto clamp(40px, 5vw, 64px);
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 22px;
+	}
+	.balance { text-wrap: balance; }
+	.accent { color: var(--navy); }
+	.sub {
+		font-size: clamp(18px, 1.6vw, 22px);
+		line-height: 1.55;
+		margin: 0;
+		color: var(--body);
+		max-width: 720px;
+		text-wrap: pretty;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+		gap: 20px;
+	}
+	.card {
+		position: relative;
+		overflow: hidden;
+		border-radius: 24px;
+		background: var(--mist);
+		min-height: clamp(320px, 34vw, 480px);
+		padding: clamp(28px, 3.6vw, 56px);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 48px;
+		transition: transform .45s var(--ease-out);
+	}
+	.card:hover { transform: translateY(-4px); }
+	.card--dark { background: var(--navy); }
+	.card :global(.card-mark) {
+		position: absolute;
+		right: clamp(-40px, -2vw, -16px);
+		top: clamp(-30px, -2vw, -12px);
+		width: clamp(200px, 20vw, 300px);
+		height: auto;
+		opacity: 0.22;
+		pointer-events: none;
+	}
+	.card--dark :global(.card-mark) { opacity: 0.16; }
+	.card h3 {
+		position: relative;
+		font-family: var(--display);
+		font-weight: 500;
+		font-size: clamp(28px, 2.8vw, 40px);
+		letter-spacing: -0.01em;
+		line-height: 1.1;
+		margin: 0;
+		color: var(--ink);
+	}
+	.card p {
+		position: relative;
+		font-size: clamp(17px, 1.4vw, 20px);
+		line-height: 1.65;
+		color: var(--body);
+		margin: 0;
+		max-width: 520px;
+		text-wrap: pretty;
+	}
+	.card--dark h3 { color: #fff; }
+	.card--dark p { color: var(--on-navy); }
+
+	@media (max-width: 639px) {
+		.br-wide { display: none; }
+	}
+</style>

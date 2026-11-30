@@ -1,0 +1,15 @@
+---
+import { monogram } from '../data/content';
+
+interface Props {
+	stroke: string;
+	strokeWidth: number | string;
+	class?: string;
+}
+
+const { stroke, strokeWidth, class: cls } = Astro.props;
+---
+
+<svg aria-hidden="true" viewBox={monogram.viewBox} fill="none" stroke={stroke} stroke-width={strokeWidth} class={cls}>
+	<path d={monogram.d}></path>
+</svg>
