@@ -132,6 +132,9 @@ const showCorpName = false;
 	.col-title { font-size: 14px; color: var(--on-navy-muted); margin-bottom: 22px; }
 	.col-links { display: flex; flex-direction: column; gap: 16px; }
 	.col-links a, .col-links .ico { color: #fff; font-size: 16px; }
+	.col-links a { transition: color .3s ease; }
+	.col-links a svg { transition: stroke .3s ease; }
+	.col-links a:hover svg { stroke: var(--on-navy-2); }
 	.col-links a:hover { color: var(--on-navy-2); }
 	.ico { display: flex; gap: 12px; align-items: flex-start; line-height: 1.5; }
 	.ico svg {
