@@ -1,0 +1,35 @@
+# Builds the site and deploys it to Cloudflare Workers on every push to main.
+# The /edit panel's "Push live" moves main, so this is what publishes editor changes.
+# Its check run name contains "Cloudflare", which the editor watches to show "Live".
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # same major as local; package.json requires >=22.23.4
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
