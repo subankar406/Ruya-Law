@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Inside the /edit preview: keep text still and in place so it can be edited. */
+const editPreview = document.documentElement.hasAttribute('data-preview');
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
@@ -60,7 +62,7 @@ function setToggle(btn: HTMLElement, open: boolean) {
 	btn.setAttribute('aria-expanded', String(open));
 	const label = $('[data-btn-label]', btn);
 	const icon = $('[data-btn-icon]', btn);
-	if (label) label.textContent = open ? 'Read less' : 'Read more';
+	if (label) label.textContent = (open ? btn.dataset.labelLess : btn.dataset.labelMore) ?? '';
 	if (icon) icon.textContent = open ? '−' : '+';
 }
 
@@ -179,6 +181,7 @@ function initCarousel() {
 
 	const bars = dots.map((d) => $('[data-dot-bar]', d)!);
 	const tick = (now: number) => {
+		if (editPreview) startedAt = now; // no autoplay while editing
 		const p = Math.min(1, (now - startedAt) / DURATION);
 		const current = k % n;
 		bars.forEach((b, i) => (b.style.width = `${i === current ? p * 100 : 0}%`));
@@ -352,4 +355,4 @@ initPractice();
 initFaq();
 initCarousel();
 initFit();
-if (!reduceMotion) initMotion();
+if (!reduceMotion && !editPreview) initMotion();

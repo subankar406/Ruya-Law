@@ -1,18 +1,18 @@
 ---
-import { faqs } from '../data/content';
+import { getCopy } from '../content';
+
+const t = getCopy(Astro.url);
 ---
 
 <section id="faq" class="faq">
 	<div class="layout">
 		<div class="intro">
-			<h2 class="h2">Frequently Asked Questions</h2>
-			<p class="lead">
-				Answers to common questions about working with RUYA LAW. For advice on your specific situation, book an initial consultation.
-			</p>
+			<h2 class="h2">{t.faq.title}</h2>
+			<p class="lead">{t.faq.lede}</p>
 		</div>
 		<div class="list">
 			{
-				faqs.map((f, i) => {
+				t.faq.items.map((f, i) => {
 					const open = i === 0;
 					return (
 						<div class:list={['item', { 'is-open': open }]} data-faq>
@@ -42,7 +42,7 @@ import { faqs } from '../data/content';
 	.layout { display: flex; flex-wrap: wrap; gap: clamp(32px, 6vw, 96px); }
 	.intro { flex: 1 1 300px; max-width: 440px; display: flex; flex-direction: column; gap: 20px; }
 	.list { flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; }
-	.item { border-bottom: 1px solid var(--line); }
+	.item { border-bottom: 1px solid var(--color-line); }
 	.q {
 		width: 100%;
 		display: flex;
@@ -54,7 +54,7 @@ import { faqs } from '../data/content';
 		border: none;
 		cursor: pointer;
 		text-align: left;
-		color: var(--ink);
+		color: var(--color-ink);
 	}
 	.q-text {
 		font-family: var(--display);
@@ -68,8 +68,8 @@ import { faqs } from '../data/content';
 		width: 36px;
 		height: 36px;
 		border-radius: 8px;
-		background: var(--mist);
-		color: var(--navy);
+		background: var(--color-mist);
+		color: var(--color-navy);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -85,7 +85,7 @@ import { faqs } from '../data/content';
 	.a {
 		font-size: 17px;
 		line-height: 1.7;
-		color: var(--body);
+		color: var(--color-body);
 		margin: 0;
 		padding: 0 min(64px, 8vw) clamp(22px, 2.4vw, 30px) 0;
 		max-width: 760px;
@@ -94,7 +94,7 @@ import { faqs } from '../data/content';
 		transform: translateY(-8px);
 		transition: opacity .45s ease, transform .55s var(--ease-soft);
 	}
-	.is-open .q-icon { background: var(--navy); color: #fff; }
+	.is-open .q-icon { background: var(--color-navy); color: #fff; }
 	.is-open .q-icon svg { transform: rotate(45deg); }
 	.is-open .a-wrap { grid-template-rows: 1fr; }
 	.is-open .a { opacity: 1; transform: translateY(0); }

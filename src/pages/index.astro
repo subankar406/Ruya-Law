@@ -1,34 +1,5 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import Pillars from '../components/Pillars.astro';
-import About from '../components/About.astro';
-import Lawyer from '../components/Lawyer.astro';
-import Practice from '../components/Practice.astro';
-import Testimonials from '../components/Testimonials.astro';
-import Faq from '../components/Faq.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import HomePage from '../components/HomePage.astro';
 ---
 
-<Layout>
-	<div class="page">
-		<Header />
-		<main>
-			<Hero />
-			<Pillars />
-			<About />
-			<Lawyer />
-			<Practice />
-			<Testimonials />
-			<Faq />
-			<Contact />
-		</main>
-		<Footer />
-	</div>
-</Layout>
-
-<script>
-	import '../scripts/site.ts';
-</script>
+<HomePage />

@@ -1,0 +1,14 @@
+---
+/**
+ * The page as the /edit visual editor shows it: the real components, with
+ * invisible source markers in the copy (see src/content/stega.ts). Not linked
+ * anywhere and kept out of search results.
+ */
+import HomePage from '../../../../components/HomePage.astro';
+
+export function getStaticPaths() {
+	return [{ params: { page: 'main', lang: 'en' } }];
+}
+---
+
+<HomePage />

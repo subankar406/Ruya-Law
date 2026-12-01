@@ -1,24 +1,33 @@
 ---
 import Button from './Button.astro';
-import { areas } from '../data/content';
+import { getCopy, settings } from '../content';
+
+const t = getCopy(Astro.url);
+const icons = [
+	settings.images.practiceImmigration,
+	settings.images.practiceRealEstate,
+	settings.images.practiceInjury,
+	settings.images.practiceWills,
+	settings.images.practiceBusiness,
+];
 ---
 
 <section id="practice" class="practice">
-	<h2 class="h2 title">Practice Areas</h2>
+	<h2 class="h2 title">{t.practice.title}</h2>
 	<div class="grid">
 		{
-			areas.map((a, i) => (
+			t.practice.items.map((a, i) => (
 				<article class="area" data-reveal="up" data-area>
 					<div class="icon">
-						<img src={a.icon} alt="" width="124" height="124" loading="lazy" />
+						<img src={icons[i]} alt="" width="124" height="124" loading="lazy" />
 					</div>
 					<h3>{a.title}</h3>
 					<p class="tagline">{a.tagline}</p>
 					<p class="body" id={`area-body-${i}`} data-area-body hidden>
 						{a.body}
 					</p>
-					<Button variant="light" toggle class="area-toggle" data-area-toggle aria-expanded="false" aria-controls={`area-body-${i}`}>
-						Read more
+					<Button variant="light" toggle class="area-toggle" data-area-toggle aria-expanded="false" aria-controls={`area-body-${i}`} data-label-more={t.practice.more} data-label-less={t.practice.less}>
+						{t.practice.more}
 					</Button>
 				</article>
 			))
@@ -55,12 +64,12 @@ import { areas } from '../data/content';
 		letter-spacing: -0.005em;
 		line-height: 1.2;
 		margin: 0;
-		color: var(--ink);
+		color: var(--color-ink);
 	}
 	.tagline {
 		font-size: 15px;
 		line-height: 1.5;
-		color: var(--navy);
+		color: var(--color-navy);
 		margin: 0;
 		max-width: 300px;
 		min-height: 3em;
@@ -69,7 +78,7 @@ import { areas } from '../data/content';
 	.body {
 		font-size: 15px;
 		line-height: 1.65;
-		color: var(--body);
+		color: var(--color-body);
 		margin: 6px 0 0;
 		max-width: 420px;
 		text-wrap: pretty;

@@ -1,22 +1,22 @@
 ---
 import Button from './Button.astro';
 import Monogram from './Monogram.astro';
-import { contact } from '../data/content';
+import { getCopy, settings } from '../content';
+
+const t = getCopy(Astro.url);
 ---
 
 <section id="contact" class="contact">
-	<Monogram class="contact-mark" stroke="#fff" strokeWidth={0.5} />
+	<Monogram class="contact-mark" color="#fff" strokeWidth={0.5} />
 	<div class="inner">
-		<h2 class="h2">Ready to discuss your legal matter?</h2>
-		<p>
-			Start with a complimentary 15-minute introductory call to discuss your matter and see how we can help. If you need a comprehensive review of your situation and legal options, full 1-hour consultations are available for $350 (plus applicable taxes).
-		</p>
-		<Button variant="white" href={contact.booking} external class="contact-cta">Contact Us</Button>
+		<h2 class="h2">{t.contact.title}</h2>
+		<p>{t.contact.body}</p>
+		<Button variant="white" href={settings.firm.bookingUrl} external class="contact-cta">{t.contact.button}</Button>
 	</div>
 </section>
 
 <style>
-	.contact { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
+	.contact { position: relative; overflow: hidden; background: var(--color-navy); color: #fff; }
 	.contact :global(.contact-mark) {
 		position: absolute;
 		right: -4%;
@@ -39,7 +39,7 @@ import { contact } from '../data/content';
 	.inner p {
 		font-size: clamp(17px, 1.5vw, 20px);
 		line-height: 1.6;
-		color: var(--on-navy-2);
+		color: var(--color-on-navy-soft);
 		margin: 0;
 		max-width: 720px;
 		text-wrap: pretty;

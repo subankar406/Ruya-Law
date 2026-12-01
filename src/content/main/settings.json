@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "navy": "#1c2d4c",
+    "navyHover": "#2c4270",
+    "ink": "#111111",
+    "body": "#3c4558",
+    "soft": "#8a93a3",
+    "mist": "#eef1f6",
+    "chip": "#f1f3f7",
+    "line": "#dfe4ee",
+    "onNavy": "#dbe2ee",
+    "onNavySoft": "#c9d2e2",
+    "onNavyMuted": "#aab6cb",
+    "wordmark": "#2a3e63"
+  },
+  "images": {
+    "hero": "/images/hero-rushda.jpg",
+    "portrait": "/images/rushda-courts.jpg",
+    "practiceImmigration": "/images/practice/immigration.svg",
+    "practiceRealEstate": "/images/practice/real-estate.svg",
+    "practiceInjury": "/images/practice/personal-injury.svg",
+    "practiceWills": "/images/practice/wills-estates.svg",
+    "practiceBusiness": "/images/practice/business.svg"
+  },
+  "firm": {
+    "bookingUrl": "https://calendly.com/ruya-law-info/30min",
+    "mapsUrl": "https://maps.google.com/?q=259+Midpark+Way+SE+Calgary",
+    "instagramUrl": "https://www.instagram.com/ruya_law/",
+    "facebookUrl": "#"
+  }
+}

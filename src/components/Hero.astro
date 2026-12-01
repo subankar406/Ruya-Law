@@ -1,30 +1,33 @@
 ---
-import { Image } from 'astro:assets';
-import heroImg from '../assets/hero-rushda.jpg';
 import Button from './Button.astro';
+import { getCopy, settings } from '../content';
+
+const t = getCopy(Astro.url);
 ---
 
 <section id="top" class="hero" data-hero>
-	<Image
-		src={heroImg}
-		alt="Rushda Pathan, founder of RUYA LAW"
+	<img
+		src={settings.images.hero}
+		alt={t.hero.imageAlt}
 		class="hero-img"
-		widths={[640, 960, 1400]}
-		sizes="(max-width: 639px) 100vw, (max-width: 999px) 70vw, 60vw"
+		width="1400"
+		height="1867"
 		loading="eager"
 		fetchpriority="high"
+		decoding="async"
 		data-parallax
 	/>
 	<div class="hero-shade" aria-hidden="true"></div>
 	<div class="hero-inner">
 		<h1 class="hero-title" data-words>
-			<span class="nowrap">Your Story</span>
-			<span>Matters.</span>
+			{t.hero.headingLines.map((line, i) => <span class:list={{ nowrap: i === 0 }}>{line}</span>)}
 		</h1>
-		<p class="hero-sub">More Than Legal Representation,<br />A Commitment to You.</p>
+		<p class="hero-sub">
+			{t.hero.subheadingLines.map((line, i) => (i > 0 ? <><br />{line}</> : line))}
+		</p>
 		<div class="hero-ctas">
-			<Button variant="white" href="#contact">Contact Us</Button>
-			<Button variant="glass" href="#practice">Practice Areas</Button>
+			<Button variant="white" href="#contact">{t.hero.primaryButton}</Button>
+			<Button variant="glass" href="#practice">{t.hero.secondaryButton}</Button>
 		</div>
 	</div>
 </section>
@@ -39,7 +42,7 @@ import Button from './Button.astro';
 		isolation: isolate;
 		transform: translateZ(0);
 		transform-origin: 50% 0%;
-		background: var(--navy);
+		background: var(--color-navy);
 		min-height: calc(100svh - 100px);
 		display: flex;
 		flex-direction: column;
@@ -62,8 +65,8 @@ import Button from './Button.astro';
 		position: absolute;
 		inset: 0;
 		background:
-			linear-gradient(90deg, rgba(28, 45, 76, 0.96) 0%, rgba(28, 45, 76, 0.72) 42%, rgba(28, 45, 76, 0) 70%),
-			linear-gradient(0deg, rgba(28, 45, 76, 0.95) 0%, rgba(28, 45, 76, 0.6) 18%, rgba(28, 45, 76, 0) 40%);
+			linear-gradient(90deg, color-mix(in srgb, var(--color-navy) 96%, transparent) 0%, color-mix(in srgb, var(--color-navy) 72%, transparent) 42%, color-mix(in srgb, var(--color-navy) 0%, transparent) 70%),
+			linear-gradient(0deg, color-mix(in srgb, var(--color-navy) 95%, transparent) 0%, color-mix(in srgb, var(--color-navy) 60%, transparent) 18%, color-mix(in srgb, var(--color-navy) 0%, transparent) 40%);
 	}
 	.hero-inner {
 		position: relative;
@@ -90,7 +93,7 @@ import Button from './Button.astro';
 		font-size: clamp(18px, 1.6vw, 22px);
 		line-height: 1.5;
 		margin: 0;
-		color: var(--on-navy);
+		color: var(--color-on-navy);
 		max-width: 520px;
 	}
 	.hero-ctas { display: flex; gap: 12px 16px; flex-wrap: wrap; margin-top: 8px; }
@@ -108,7 +111,7 @@ import Button from './Button.astro';
 			mask-image: none;
 		}
 		.hero-shade {
-			background: linear-gradient(0deg, rgba(28, 45, 76, 0.97) 0%, rgba(28, 45, 76, 0.9) 38%, rgba(28, 45, 76, 0.35) 70%, rgba(28, 45, 76, 0.15) 100%);
+			background: linear-gradient(0deg, color-mix(in srgb, var(--color-navy) 97%, transparent) 0%, color-mix(in srgb, var(--color-navy) 90%, transparent) 38%, color-mix(in srgb, var(--color-navy) 35%, transparent) 70%, color-mix(in srgb, var(--color-navy) 15%, transparent) 100%);
 		}
 		.hero-inner { justify-content: flex-end; }
 	}

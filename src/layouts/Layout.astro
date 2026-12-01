@@ -1,19 +1,13 @@
 ---
 import '../styles/global.css';
+import { builtContent, colorOverrides, getCopy, isEditPreview } from '../content';
 
-interface Props {
-	title?: string;
-	description?: string;
-}
-
-const {
-	title = 'RUYA LAW | Barristers & Solicitors in Calgary',
-	description = 'RUYA LAW provides legal services that are accessible, affordable, and effective: immigration, real estate, personal injury, wills & estates, and business law in Calgary, Alberta.',
-} = Astro.props;
+const t = getCopy(Astro.url);
+const preview = isEditPreview(Astro.url);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-preview={preview ? '' : undefined}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,11 +15,15 @@ const {
 		<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content={description} />
+		<meta name="description" content={t.meta.description} />
 		<meta name="theme-color" content="#1C2D4C" />
-		<title>{title}</title>
+		{preview && <meta name="robots" content="noindex, nofollow" />}
+		<title>{t.meta.title}</title>
+		<!-- Brand colours chosen in the /edit panel -->
+		<style is:inline set:html={colorOverrides()}></style>
 	</head>
 	<body>
+		{preview && <script type="application/json" id="cms-built" set:html={builtContent()} />}
 		<slot />
 	</body>
 </html>

@@ -1,15 +1,15 @@
 ---
-import { monogram } from '../data/content';
-
+/** The "R" monogram used in the logo, cards, contact band and footer. */
 interface Props {
-	stroke: string;
+	/** Any CSS colour, including `var(--color-navy)` so it follows the brand colours. */
+	color: string;
 	strokeWidth: number | string;
 	class?: string;
 }
 
-const { stroke, strokeWidth, class: cls } = Astro.props;
+const { color, strokeWidth, class: cls } = Astro.props;
 ---
 
-<svg aria-hidden="true" viewBox={monogram.viewBox} fill="none" stroke={stroke} stroke-width={strokeWidth} class={cls}>
-	<path d={monogram.d}></path>
+<svg aria-hidden="true" viewBox="219 264 66 101" fill="none" stroke-width={strokeWidth} class={cls} style={`stroke: ${color}`}>
+	<path d="M221.98 267.06H252.24A28.67 28.51 0 0 1 252.24 324.07H221.98M221.98 267.06V361.94H233.88V267.06M223.59 269.63L281.51 363.09"></path>
 </svg>

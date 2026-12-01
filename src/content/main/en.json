@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "title": "RUYA LAW | Barristers & Solicitors in Calgary",
+    "description": "RUYA LAW provides legal services that are accessible, affordable, and effective: immigration, real estate, personal injury, wills & estates, and business law in Calgary, Alberta."
+  },
+  "nav": {
+    "brand": "RUYA LAW",
+    "about": "About Us",
+    "practice": "Practice Areas",
+    "lawyer": "About Our Lawyer",
+    "contact": "Contact Us",
+    "menuLabel": "Menu"
+  },
+  "hero": {
+    "headingLines": ["Your Story", "Matters."],
+    "subheadingLines": ["More Than Legal Representation,", "A Commitment to You."],
+    "primaryButton": "Contact Us",
+    "secondaryButton": "Practice Areas",
+    "imageAlt": "Rushda Pathan, founder of RUYA LAW"
+  },
+  "approach": {
+    "label": "Our Approach",
+    "text": "We hear your story, explain your options, and stand beside you.",
+    "pillars": ["Listen", "Understand", "Advocate"]
+  },
+  "about": {
+    "title": ["Legal challenges are personal,", "\n", "and your guidance should be ", { "text": "too.", "tone": "primary" }],
+    "lede": "At RUYA LAW, we believe legal representation must be transparent, accessible, and results-focused.",
+    "cards": [
+      {
+        "title": "Who We Are",
+        "body": "Whether you are navigating complex immigration proceedings, closing on a residential or commercial property, building or growing your business, securing your family’s legacy, or recovering from an accident, we provide dedicated support every step of the way."
+      },
+      {
+        "title": "Our Mission",
+        "body": "RUYA LAW provides legal services that are accessible, affordable, and effective. We push boundaries, work hard, and strive for results that make a difference."
+      }
+    ]
+  },
+  "lawyer": {
+    "title": [
+      { "text": "For Rushda Pathan, practicing law isn’t just a career, ", "tone": "muted" },
+      { "text": "it’s a personal calling.", "tone": "primary" }
+    ],
+    "bio": [
+      "As an internationally trained lawyer from India who holds an Honours law degree (BA LL.B) and is an active member of the Law Society of Alberta, Rushda brings a global perspective and years of rich Canadian legal experience to every file. Having navigated complex regulatory systems herself, she understands firsthand what it takes to overcome hurdles, protect your rights, and advocate for what matters most.",
+      "Her practical legal journey spans a wide range of fields across major legal markets, having gained earlier legal experience in Toronto before establishing her practice in Calgary. Having previously co-founded a business and practiced across corporate and commercial matters, Rushda brings extensive hands-on experience in business law, personal injury litigation, residential and commercial real estate transactions, wills and estates, and comprehensive immigration practice, ranging from initial applications to complex hearings before the Refugee Protection Division (RPD), appeals at the Refugee Appeal Division (RAD) and Immigration Appeal Division (IAD), and Federal Court litigation.",
+      "Whether she is guiding a client through an intricate immigration claim, helping an entrepreneur launch or grow a business, helping a family close on their first home, fighting for fair compensation after an accident, or safeguarding a legacy through estate planning, Rushda brings deep understanding, personal care, and fierce dedication to her work. Known for her approachable nature and relentless work ethic, she believes in going the extra mile, taking the time to truly listen, explain every option clearly, and ensure you never have to walk through a legal challenge alone.",
+      "Outside the office, Rushda’s greatest joy is spending quality time with her family and contributing to her community through volunteer work. That same love, protection, and commitment she holds for her own family is what fuels her passion to support and safeguard yours every step of the way."
+    ],
+    "more": "Read more",
+    "less": "Read less",
+    "name": "Rushda Pathan",
+    "role": "Barrister & Solicitor | Founder, RUYA LAW",
+    "languages": "Languages Spoken: English, Urdu, Hindi, and Gujarati.",
+    "imageAlt": "Rushda Pathan at the Calgary Courts Centre"
+  },
+  "practice": {
+    "title": "Practice Areas",
+    "more": "Read more",
+    "less": "Read less",
+    "items": [
+      {
+        "title": "Immigration Law",
+        "tagline": "Protecting Your Journey & Securing Your Future",
+        "body": "Navigating Canadian immigration demands precision and strong advocacy. We handle complex refugee proceedings (RPD and RAD), Federal Court litigation, and Pre-Removal Risk Assessments (PRRA), while also guiding clients through spousal sponsorships and citizenship applications to achieve their immigration goals."
+      },
+      {
+        "title": "Real Estate Law",
+        "tagline": "Seamless Closings & Protection for Your Property",
+        "body": "Whether you are buying, selling, or refinancing a home, or navigating a commercial property transaction, we protect your interests and ensure a smooth, stress-free closing. We manage all legal aspects of residential and commercial conveyancing, from contract reviews, commercial lease agreements, and title searches to lender requirements and final closing coordination."
+      },
+      {
+        "title": "Personal Injury",
+        "tagline": "Relentless Advocacy for Your Health & Recovery",
+        "body": "If you have been injured in a motor vehicle accident, we fight to secure the fair compensation you deserve for your injuries, lost income, and rehabilitation. We manage every step of your claim and advocate on your behalf so you can focus entirely on your recovery."
+      },
+      {
+        "title": "Wills & Estates",
+        "tagline": "Safeguarding Your Family & Legacy",
+        "body": "Thinking about estate planning is never easy, yet putting it off can leave your loved ones facing avoidable costs and legal hurdles. At RUYA LAW, we take the stress out of planning ahead by preparing clear, customized Wills, Powers of Attorney, and Personal Directives that protect what matters most to you. We also provide compassionate, step-by-step guidance through probate and Grants of Administration to ensure your family is supported and your wishes are carried out smoothly."
+      },
+      {
+        "title": "Business Law",
+        "tagline": "Building, Protecting & Growing Your Business",
+        "body": "Starting or running a business is exciting, yet navigating the legal side can quickly feel overwhelming. Without the right legal foundation or clear agreements in place, business owners can face avoidable risks, disputes, and costly delays. At RUYA LAW, we help entrepreneurs, professionals, and companies build with confidence, covering incorporations (including Professional Corporations), trade name registrations, and partnership setups to buying or selling a business, reorganizations, and winding down. We also draft and review shareholder and partnership agreements, commercial leases, employment and contractor agreements, NDAs, and service contracts, while taking care of ongoing corporate maintenance so you can stay focused on growth."
+      }
+    ]
+  },
+  "testimonials": {
+    "title": "In Our Clients’ Words",
+    "lede": "Real stories from the people and families we have stood beside.",
+    "dotLabel": "Show testimonial",
+    "items": [
+      {
+        "name": "Madu Gomes",
+        "text": "We had an absolutely wonderful experience working with our lawyer, Rushda Pathan, throughout both the sale of our home and the purchase of our new one. From the beginning, the entire process was handled with professionalism, patience, and genuine care. What made the experience even more special was the personal connection—we never felt like just another client. She was always approachable, understanding, responsive, and willing to take the time to explain everything and answer all our questions. During what can be a stressful and emotional process, having someone so trustworthy and supportive made such a big difference to our family. We truly appreciate all the hard work, dedication, and personal attention given to us. We couldn't have asked for a better person to guide us through such an important milestone in our lives. Highly recommend to anyone looking for a lawyer who genuinely cares about their clients, not just the transaction. Thank you for everything, Rushda! You were absolutely phenomenal. Good luck!"
+      },
+      {
+        "name": "Shabiya Qamreen – SQ SQ",
+        "text": "I had an excellent experience working with Rushda Pathan. I'm truly grateful for all the help, support, and guidance provided throughout my entire process. Her dedication, commitment, and genuine care made a difficult situation much easier to handle. I really appreciate all the hard work and effort she put into helping me, and I highly recommend her services to anyone looking for a reliable, trustworthy, and compassionate lawyer. Thank you so much for everything—your support made a huge difference, and I will always be grateful!"
+      },
+      {
+        "name": "Ozair Khan",
+        "text": "I’m truly grateful to this law firm for successfully resolving my case. The team was professional, supportive, and dedicated throughout the entire process. Thank you for your hard work and excellent service. I highly recommend this firm!"
+      },
+      {
+        "name": "Sri Anke",
+        "text": "Rushda is very detail-oriented, explained the documents very clearly, and made suggestions to improve them. She is always quick to respond to questions and patiently answers them in detail."
+      }
+    ]
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "lede": "Answers to common questions about working with RUYA LAW. For advice on your specific situation, book an initial consultation.",
+    "items": [
+      { "q": "What happens at an initial consultation?", "a": "We listen to your situation, review any documents you bring, explain your options in plain language, and outline the next steps and costs before you decide how to proceed." },
+      { "q": "What should I bring to my first meeting?", "a": "Bring any documents related to your matter, such as letters from IRCC, a purchase agreement, insurance or accident reports, or an existing will, along with government-issued photo ID. If you are unsure, contact us and we will tell you what to prepare." },
+      { "q": "Can you help if my refugee claim was refused?", "a": "Yes. We represent clients at the Refugee Appeal Division (RAD) and in Federal Court, and assist with Pre-Removal Risk Assessments (PRRA). Appeal deadlines are short, so contact us as soon as you receive a decision." },
+      { "q": "When should I contact a lawyer when buying a home?", "a": "As soon as your offer is accepted. We review the purchase contract and conditions, work with your lender, complete the title search, and coordinate the closing so funds and keys are exchanged on time." },
+      { "q": "How long do I have to start a personal injury claim in Alberta?", "a": "In most cases, a claim must be started within two years of the accident. Some exceptions apply, so it is best to speak with us early to protect your rights." },
+      { "q": "Do I really need a will?", "a": "A will lets you choose who receives your property and who cares for your children. Without one, provincial law decides. We also prepare Powers of Attorney and Personal Directives so trusted people can act for you if you are unable to." }
+    ]
+  },
+  "contact": {
+    "title": "Ready to discuss your legal matter?",
+    "body": "Start with a complimentary 15-minute introductory call to discuss your matter and see how we can help. If you need a comprehensive review of your situation and legal options, full 1-hour consultations are available for $350 (plus applicable taxes).",
+    "button": "Contact Us"
+  },
+  "details": {
+    "addressLine1": "Suite 205, 259 Midpark Way SE",
+    "addressLine2": "Calgary, AB T2X 1M2",
+    "phone": "(647) 512-1538",
+    "fax": "587-441-3680",
+    "email": "info@ruya-law.ca",
+    "hoursLine1": "Monday – Friday: 10:00 AM – 5:00 PM",
+    "hoursLine2": "(By Appointment)"
+  },
+  "footer": {
+    "tagline": "Barristers & Solicitors",
+    "navigateTitle": "Navigate",
+    "links": {
+      "about": "About Us",
+      "lawyer": "Our Lawyer",
+      "practice": "Practice Areas",
+      "contact": "Contact Us"
+    },
+    "contactTitle": "Contact",
+    "faxPrefix": "Fax:",
+    "disclaimer": "Disclaimer: The information provided on this website is for general informational purposes only and does not constitute legal advice. Viewing this site or submitting an inquiry does not create a solicitor-client relationship with RUYA LAW. Please do not send confidential or time-sensitive information until a formal consultation and retainer arrangement have been confirmed.",
+    "copyright": "© 2026 RUYA LAW",
+    "corporateName": ""
+  }
+}

@@ -1,0 +1,35 @@
+---
+/** The whole home page. Rendered at / and, with source markers, at /edit/preview/main/en/. */
+import Layout from '../layouts/Layout.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Pillars from './Pillars.astro';
+import About from './About.astro';
+import Lawyer from './Lawyer.astro';
+import Practice from './Practice.astro';
+import Testimonials from './Testimonials.astro';
+import Faq from './Faq.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+---
+
+<Layout>
+	<div class="page">
+		<Header />
+		<main>
+			<Hero />
+			<Pillars />
+			<About />
+			<Lawyer />
+			<Practice />
+			<Testimonials />
+			<Faq />
+			<Contact />
+		</main>
+		<Footer />
+	</div>
+</Layout>
+
+<script>
+	import '../scripts/site.ts';
+</script>

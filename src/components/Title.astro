@@ -1,0 +1,38 @@
+---
+import type { TitlePart } from '../content';
+
+/**
+ * A heading built from title parts: plain strings, `{ text, tone }` fragments
+ * shown in a brand colour, and "\n" for a line break on wider screens.
+ * The /edit panel edits these parts directly.
+ */
+interface Props {
+	parts: TitlePart[];
+	as?: 'h1' | 'h2' | 'h3';
+	class?: string;
+}
+
+const { parts, as: Tag = 'h2', class: cls } = Astro.props;
+---
+
+<Tag class={cls}>
+	{
+		parts.map((part) =>
+			typeof part !== 'string' ? (
+				<span class={`tone-${part.tone}`}>{part.text}</span>
+			) : part === '\n' ? (
+				<>
+					<br class="br-wide" />{' '}
+				</>
+			) : (
+				part
+			),
+		)
+	}
+</Tag>
+
+<style>
+	@media (max-width: 639px) {
+		.br-wide { display: none; }
+	}
+</style>

@@ -2,7 +2,14 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import Button from './Button.astro';
-import { nav } from '../data/content';
+import { getCopy } from '../content';
+
+const t = getCopy(Astro.url);
+const links = [
+	{ label: t.nav.about, href: '#about' },
+	{ label: t.nav.practice, href: '#practice' },
+	{ label: t.nav.lawyer, href: '#rushda' },
+];
 ---
 
 <header class="site-header">
@@ -11,12 +18,12 @@ import { nav } from '../data/content';
 			<span class="brand-mark">
 				<Image src={logo} alt="" height={48} densities={[1, 2]} loading="eager" />
 			</span>
-			<span class="brand-name">RUYA LAW</span>
+			<span class="brand-name">{t.nav.brand}</span>
 		</a>
 
 		<nav class="nav-wide" aria-label="Primary">
 			{
-				nav.map((item) => (
+				links.map((item) => (
 					<a class="ul-link" href={item.href}>
 						{item.label}
 						<span class="ul-1" />
@@ -24,10 +31,10 @@ import { nav } from '../data/content';
 					</a>
 				))
 			}
-			<Button variant="dark" href="#contact">Contact Us</Button>
+			<Button variant="dark" href="#contact">{t.nav.contact}</Button>
 		</nav>
 
-		<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+		<button class="menu-btn" type="button" aria-label={t.nav.menuLabel} aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
 			<span></span>
 			<span></span>
 		</button>
@@ -36,9 +43,9 @@ import { nav } from '../data/content';
 	<div class="mobile-menu" id="mobile-menu" data-menu>
 		<div class="mobile-menu-inner">
 			<nav class="mobile-nav" aria-label="Mobile">
-				{nav.map((item) => <a href={item.href} data-menu-close>{item.label}</a>)}
+				{links.map((item) => <a href={item.href} data-menu-close>{item.label}</a>)}
 				<a href="#contact" class="mobile-cta" data-menu-close>
-					Contact Us<span>→</span>
+					{t.nav.contact}<span>→</span>
 				</a>
 			</nav>
 		</div>
@@ -97,7 +104,7 @@ import { nav } from '../data/content';
 		right: 0;
 		bottom: 0;
 		height: 1.5px;
-		background: var(--navy);
+		background: var(--color-navy);
 		transition: transform .45s cubic-bezier(.65, 0, .35, 1);
 	}
 	.ul-1 { transition-delay: .12s; }
@@ -113,7 +120,7 @@ import { nav } from '../data/content';
 		height: 44px;
 		border-radius: 8px;
 		border: none;
-		background: var(--navy);
+		background: var(--color-navy);
 		cursor: pointer;
 		display: none;
 		flex-direction: column;
@@ -150,7 +157,7 @@ import { nav } from '../data/content';
 		font-family: var(--display);
 		font-size: 24px;
 		font-weight: 500;
-		color: var(--ink);
+		color: var(--color-ink);
 		border-bottom: 1px solid var(--line-soft);
 	}
 	.mobile-cta {
@@ -160,7 +167,7 @@ import { nav } from '../data/content';
 		align-items: center;
 		gap: 12px;
 		white-space: nowrap;
-		background: var(--navy);
+		background: var(--color-navy);
 		color: #fff;
 		padding: 6px 6px 6px 18px;
 		border-radius: 8px;

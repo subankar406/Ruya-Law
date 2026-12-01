@@ -1,12 +1,15 @@
 ---
-import { pillars } from '../data/content';
+import { getCopy } from '../content';
+
+const t = getCopy(Astro.url);
+const pillars = t.approach.pillars;
 ---
 
 <section id="pillars" class="pillars">
 	<div class="grid">
 		<div class="intro">
-			<span class="intro-title">Our Approach</span>
-			<p>We hear your story, explain your options, and stand beside you.</p>
+			<span class="intro-title">{t.approach.label}</span>
+			<p>{t.approach.text}</p>
 		</div>
 		<div class="list">
 			{
@@ -35,8 +38,8 @@ import { pillars } from '../data/content';
 		max-width: 360px;
 		padding-top: clamp(0px, 1.6vw, 24px);
 	}
-	.intro-title { font-family: var(--display); font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; color: var(--ink); }
-	.intro p { font-size: 16px; line-height: 1.6; color: var(--body); margin: 0; text-wrap: pretty; }
+	.intro-title { font-family: var(--display); font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; color: var(--color-ink); }
+	.intro p { font-size: 16px; line-height: 1.6; color: var(--color-body); margin: 0; text-wrap: pretty; }
 	.list { display: flex; flex-direction: column; }
 	.row {
 		display: flex;
@@ -44,7 +47,7 @@ import { pillars } from '../data/content';
 		align-items: flex-start;
 		gap: 16px;
 		padding: clamp(14px, 1.6vw, 20px) 0;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid var(--color-line);
 	}
 	.row:last-child { border-bottom: none; }
 	.word {
@@ -53,8 +56,8 @@ import { pillars } from '../data/content';
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: -0.025em;
-		color: var(--ink);
+		color: var(--color-ink);
 	}
-	.word.accent { color: var(--navy); }
+	.word.accent { color: var(--color-navy); }
 	.num { font-size: 14px; color: var(--muted); padding-top: 10px; }
 </style>
