@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ruya-law",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "env": {
+    "staging": {
+      "workers_dev": true
+    }
+  }
+}
