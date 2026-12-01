@@ -12,8 +12,14 @@
     "menuLabel": "Menu"
   },
   "hero": {
-    "headingLines": ["Your Story", "Matters."],
-    "subheadingLines": ["More Than Legal Representation,", "A Commitment to You."],
+    "headingLines": [
+      "Your Story",
+      "Matters."
+    ],
+    "subheadingLines": [
+      "More Than Legal Representation,",
+      "A Commitment to You."
+    ],
     "primaryButton": "Contact Us",
     "secondaryButton": "Practice Areas",
     "imageAlt": "Rushda Pathan, founder of RUYA LAW"
@@ -21,10 +27,22 @@
   "approach": {
     "label": "Our Approach",
     "text": "We hear your story, explain your options, and stand beside you.",
-    "pillars": ["Listen", "Understand", "Advocate"]
+    "pillars": [
+      "Listen",
+      "Understand",
+      "Advocate"
+    ]
   },
   "about": {
-    "title": ["Legal challenges are personal,", "\n", "and your guidance should be ", { "text": "too.", "tone": "primary" }],
+    "title": [
+      "Legal challenges are personal,",
+      "\n",
+      "and your guidance should be ",
+      {
+        "text": "too.",
+        "tone": "primary"
+      }
+    ],
     "lede": "At RUYA LAW, we believe legal representation must be transparent, accessible, and results-focused.",
     "cards": [
       {
@@ -39,8 +57,14 @@
   },
   "lawyer": {
     "title": [
-      { "text": "For Rushda Pathan, practicing law isn’t just a career, ", "tone": "muted" },
-      { "text": "it’s a personal calling.", "tone": "primary" }
+      {
+        "text": "For Rushda Pathan, practicing law isn’t just a career, ",
+        "tone": "muted"
+      },
+      {
+        "text": "it’s a personal calling.",
+        "tone": "primary"
+      }
     ],
     "bio": [
       "As an internationally trained lawyer from India who holds an Honours law degree (BA LL.B) and is an active member of the Law Society of Alberta, Rushda brings a global perspective and years of rich Canadian legal experience to every file. Having navigated complex regulatory systems herself, she understands firsthand what it takes to overcome hurdles, protect your rights, and advocate for what matters most.",
@@ -111,15 +135,33 @@
     ]
   },
   "faq": {
-    "title": "Frequently Asked Questions",
+    "title": "Frequently Asked Question",
     "lede": "Answers to common questions about working with RUYA LAW. For advice on your specific situation, book an initial consultation.",
     "items": [
-      { "q": "What happens at an initial consultation?", "a": "We listen to your situation, review any documents you bring, explain your options in plain language, and outline the next steps and costs before you decide how to proceed." },
-      { "q": "What should I bring to my first meeting?", "a": "Bring any documents related to your matter, such as letters from IRCC, a purchase agreement, insurance or accident reports, or an existing will, along with government-issued photo ID. If you are unsure, contact us and we will tell you what to prepare." },
-      { "q": "Can you help if my refugee claim was refused?", "a": "Yes. We represent clients at the Refugee Appeal Division (RAD) and in Federal Court, and assist with Pre-Removal Risk Assessments (PRRA). Appeal deadlines are short, so contact us as soon as you receive a decision." },
-      { "q": "When should I contact a lawyer when buying a home?", "a": "As soon as your offer is accepted. We review the purchase contract and conditions, work with your lender, complete the title search, and coordinate the closing so funds and keys are exchanged on time." },
-      { "q": "How long do I have to start a personal injury claim in Alberta?", "a": "In most cases, a claim must be started within two years of the accident. Some exceptions apply, so it is best to speak with us early to protect your rights." },
-      { "q": "Do I really need a will?", "a": "A will lets you choose who receives your property and who cares for your children. Without one, provincial law decides. We also prepare Powers of Attorney and Personal Directives so trusted people can act for you if you are unable to." }
+      {
+        "q": "What happens at an initial consultation?",
+        "a": "We listen to your situation, review any documents you bring, explain your options in plain language, and outline the next steps and costs before you decide how to proceed."
+      },
+      {
+        "q": "What should I bring to my first meeting?",
+        "a": "Bring any documents related to your matter, such as letters from IRCC, a purchase agreement, insurance or accident reports, or an existing will, along with government-issued photo ID. If you are unsure, contact us and we will tell you what to prepare."
+      },
+      {
+        "q": "Can you help if my refugee claim was refused?",
+        "a": "Yes. We represent clients at the Refugee Appeal Division (RAD) and in Federal Court, and assist with Pre-Removal Risk Assessments (PRRA). Appeal deadlines are short, so contact us as soon as you receive a decision."
+      },
+      {
+        "q": "When should I contact a lawyer when buying a home?",
+        "a": "As soon as your offer is accepted. We review the purchase contract and conditions, work with your lender, complete the title search, and coordinate the closing so funds and keys are exchanged on time."
+      },
+      {
+        "q": "How long do I have to start a personal injury claim in Alberta?",
+        "a": "In most cases, a claim must be started within two years of the accident. Some exceptions apply, so it is best to speak with us early to protect your rights."
+      },
+      {
+        "q": "Do I really need a will?",
+        "a": "A will lets you choose who receives your property and who cares for your children. Without one, provincial law decides. We also prepare Powers of Attorney and Personal Directives so trusted people can act for you if you are unable to."
+      }
     ]
   },
   "contact": {
