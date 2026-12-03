@@ -91,29 +91,6 @@ const links = [
 		flex-wrap: wrap;
 		font-size: 17px;
 	}
-	.ul-link {
-		position: relative;
-		white-space: nowrap;
-		padding-bottom: 5px;
-		overflow: hidden;
-		display: inline-block;
-	}
-	.ul-1, .ul-2 {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		height: 1.5px;
-		background: var(--color-navy);
-		transition: transform .45s cubic-bezier(.65, 0, .35, 1);
-	}
-	.ul-1 { transition-delay: .12s; }
-	.ul-2 { transform: translateX(-101%); }
-	@media (hover: hover) {
-		.ul-link:hover .ul-1 { transform: translateX(101%); transition-delay: 0s; }
-		.ul-link:hover .ul-2 { transform: translateX(0); transition-delay: .12s; }
-	}
-
 	/* Hamburger + dropdown (< 1000px) */
 	.menu-btn {
 		width: 44px;

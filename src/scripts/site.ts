@@ -98,28 +98,21 @@ function initBio() {
 	});
 }
 
-/* ---------------- Practice areas (one open at a time) ---------------- */
+/* ---------------- Practice areas (each card opens on its own) ---------------- */
 function initPractice() {
-	const items = $$('[data-area]');
-	let openIndex = -1;
-	items.forEach((item, i) => {
+	$$('[data-area]').forEach((item) => {
 		const btn = $('[data-area-toggle]', item)!;
 		const body = $('[data-area-body]', item)!;
+		let open = false;
 		btn.addEventListener('click', async () => {
-			if (openIndex === i) {
+			if (open) {
 				await collapse([body]);
-				openIndex = -1;
-				setToggle(btn, false);
-				return;
+				open = false;
+			} else {
+				open = true;
+				expand(body);
 			}
-			if (openIndex >= 0) {
-				const prev = items[openIndex];
-				await collapse([$('[data-area-body]', prev)!]);
-				setToggle($('[data-area-toggle]', prev)!, false);
-			}
-			openIndex = i;
-			expand(body);
-			setToggle(btn, true);
+			setToggle(btn, open);
 		});
 	});
 }
@@ -257,21 +250,46 @@ function initMotion() {
 	document.fonts.ready.then(() => {
 		const heads = $$('section:not(#top) h2, #about h3');
 		const paras = [...new Set($$('section:not(#top) h2 + p, #about p, #faq p:not([data-faq-a])'))];
-		heads.forEach((el) =>
-			SplitText.create(el, {
-				type: 'lines,words',
-				mask: 'lines',
-				autoSplit: true,
-				onSplit: (s) =>
-					gsap.from(s.words, {
-						yPercent: 110,
-						duration: 1,
-						ease: 'power4.out',
-						stagger: 0.035,
-						scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-					}),
-			}),
-		);
+
+		// SplitText turns every <br> into a hard line break, even one CSS hides on small screens
+		// (Title's .br-wide), and it keeps re-splitting from the markup it first saw. So each heading
+		// is rebuilt from its original markup, minus the hidden breaks, whenever the 640px breakpoint
+		// is crossed; below it the text wraps (and balances) naturally within its width.
+		const small = window.matchMedia('(max-width: 639px)');
+		heads.forEach((el) => {
+			const original = el.innerHTML;
+			let split: SplitText | undefined;
+			let tween: gsap.core.Tween | undefined;
+			let revealed = false;
+			const build = () => {
+				tween?.scrollTrigger?.kill();
+				tween?.kill();
+				split?.revert();
+				el.innerHTML = original;
+				$$('br', el).forEach((br) => getComputedStyle(br).display === 'none' && br.remove());
+				split = SplitText.create(el, {
+					type: 'lines,words',
+					mask: 'lines',
+					autoSplit: true,
+					onSplit: (s) => {
+						if (revealed) return;
+						tween = gsap.from(s.words, {
+							yPercent: 110,
+							duration: 1,
+							ease: 'power4.out',
+							stagger: 0.035,
+							scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+							onComplete: () => {
+								revealed = true;
+							},
+						});
+						return tween;
+					},
+				});
+			};
+			build();
+			small.addEventListener('change', build);
+		});
 		paras.forEach((el) =>
 			SplitText.create(el, {
 				type: 'lines',
@@ -332,10 +350,17 @@ function initMotion() {
 	);
 	els.forEach((el) => io.observe(el));
 
-	// Hero shrinks / lifts on scroll; photo drifts (parallax)
+	// Hero shrinks / lifts on scroll; photo drifts (parallax). Desktop only: on smaller screens
+	// the lift leaves an empty gap under the hero, so it stays put there.
 	const hero = $('[data-hero]');
 	const px = $('[data-parallax]');
+	const desktop = window.matchMedia('(min-width: 1000px)');
 	const onScroll = () => {
+		if (!desktop.matches) {
+			if (hero) hero.style.transform = '';
+			if (px) px.style.transform = '';
+			return;
+		}
 		const y = window.scrollY;
 		if (hero) {
 			const H = hero.offsetHeight || 800;
@@ -345,6 +370,7 @@ function initMotion() {
 		}
 		if (px) px.style.transform = `translateY(${Math.min(y, 900) * 0.1}px) scale(1.12)`;
 	};
+	desktop.addEventListener('change', onScroll);
 	window.addEventListener('scroll', onScroll, { passive: true });
 	onScroll();
 }

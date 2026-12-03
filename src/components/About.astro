@@ -41,7 +41,7 @@ const t = getCopy(Astro.url);
 		align-items: center;
 		gap: 22px;
 	}
-	.balance { text-wrap: balance; }
+	.head :global(.balance) { text-wrap: balance; }
 	.sub {
 		font-size: clamp(18px, 1.6vw, 22px);
 		line-height: 1.55;
@@ -49,6 +49,10 @@ const t = getCopy(Astro.url);
 		color: var(--color-body);
 		max-width: 720px;
 		text-wrap: pretty;
+	}
+	@media (max-width: 639px) {
+		.head :global(.h2) { font-size: 32px; }
+		.sub { text-wrap: balance; }
 	}
 	.cards {
 		display: grid;

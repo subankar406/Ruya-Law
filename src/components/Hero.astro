@@ -43,7 +43,7 @@ const t = getCopy(Astro.url);
 		transform: translateZ(0);
 		transform-origin: 50% 0%;
 		background: var(--color-navy);
-		min-height: calc(100svh - 100px);
+		min-height: calc(100svh / var(--z) - 100px);
 		display: flex;
 		flex-direction: column;
 		color: #fff;

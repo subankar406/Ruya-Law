@@ -19,6 +19,15 @@ const preview = isEditPreview(Astro.url);
 		<meta name="theme-color" content="#1C2D4C" />
 		{preview && <meta name="robots" content="noindex, nofollow" />}
 		<title>{t.meta.title}</title>
+		<!-- Past the design width (1780px), scale the whole page up uniformly instead of stretching it. -->
+		<script is:inline>
+			(function () {
+				var root = document.documentElement;
+				function fit() { root.style.setProperty('--z', String(Math.max(1, window.innerWidth / 1780))); }
+				fit();
+				window.addEventListener('resize', fit);
+			})();
+		</script>
 		<!-- Brand colours chosen in the /edit panel -->
 		<style is:inline set:html={colorOverrides()}></style>
 	</head>

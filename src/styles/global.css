@@ -58,14 +58,20 @@
   --section-y: clamp(64px, 8vw, 112px);
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-soft: cubic-bezier(.22, 1, .36, 1);
+  /* One colour timing for every CTA (button and arrow box), so all parts change together and respond on the first frame. */
+  --btn-colors: background-color 270ms ease-in-out, color 270ms ease-in-out, border-color 270ms ease-in-out;
+
+  /* Page scale: 1 up to the 1780px design width, then viewport / 1780 (set in Layout.astro). */
+  --z: 1;
 }
 
 /* ---------- Base ---------- */
-html { scroll-padding-top: 90px; font-family: 'Inter', sans-serif; }
+html { scroll-padding-top: calc(90px * var(--z)); font-family: 'Inter', sans-serif; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
-body { margin: 0; background: #fff; color: var(--color-ink); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+/* zoom also scales vw/vh, so viewport-sized rules divide by var(--z). */
+body { zoom: var(--z); margin: 0; background: #fff; color: var(--color-ink); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--color-navy); text-decoration: none; }
 a:hover { color: var(--color-navy-hover); }
 *, *::before, *::after { box-sizing: border-box; font-family: inherit; }
@@ -95,6 +101,33 @@ img { max-width: none; }
   text-wrap: pretty;
 }
 
+/* ---------- Line-draw link (nav + footer) ----------
+   Markup: <a class="ul-link">text<span class="ul-1"></span><span class="ul-2"></span></a>
+   On hover the resting line slides out to the right and a new one draws in from the left.
+   Put .ul-host on a larger link (e.g. icon + text) to run the animation when any part of it is hovered. */
+.ul-link {
+  position: relative;
+  white-space: nowrap;
+  padding-bottom: 5px;
+  overflow: hidden;
+  display: inline-block;
+}
+.ul-1, .ul-2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--ul-color, var(--color-navy));
+  transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+}
+.ul-1 { transition-delay: .12s; }
+.ul-2 { transform: translateX(-101%); }
+@media (hover: hover) {
+  :is(.ul-link, .ul-host):hover .ul-1 { transform: translateX(101%); transition-delay: 0s; }
+  :is(.ul-link, .ul-host):hover .ul-2 { transform: translateX(0); transition-delay: .12s; }
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -106,7 +139,7 @@ img { max-width: none; }
   font-size: 16px;
   border: none;
   cursor: pointer;
-  transition: background .3s ease, color .3s ease, border-color .3s ease;
+  transition: var(--btn-colors);
 }
 .btn-box {
   width: 34px;
@@ -118,7 +151,7 @@ img { max-width: none; }
   flex: none;
   position: relative;
   overflow: hidden;
-  transition: background .35s, color .35s;
+  transition: var(--btn-colors);
 }
 .btn-arrow-1 { display: flex; transition: transform .42s cubic-bezier(.6, 0, .2, 1); }
 .btn-arrow-2 {
@@ -145,7 +178,6 @@ img { max-width: none; }
   font-size: inherit;
   gap: 10px;
   padding: 6px 6px 6px 16px;
-  backdrop-filter: blur(10px);
 }
 .btn--dark .btn-box { width: 30px; height: 30px; background: rgba(255, 255, 255, .16); color: #fff; }
 
