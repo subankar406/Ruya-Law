@@ -8,13 +8,31 @@
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 export type Path = Array<string | number>;
 
+/** What can be selected on the page. */
+export type Selection = { kind: 'text'; path: Path } | { kind: 'title'; path: Path } | { kind: 'image'; key: string };
+
+/** A selected element, as the inspector shows it. */
+export interface Inspect {
+  sel: Selection;
+  /** Brand colours the element is drawn with, by role (e.g. Text, Background). */
+  colors: Array<{ role: string; key: string }>;
+  /** settings.firm key of the link the element sits in, if it is one of those links. */
+  link?: string;
+}
+
+export const selKey = (sel: Selection) => (sel.kind === 'image' ? `img:${sel.key}` : `${sel.kind}:${sel.path.join('.')}`);
+
 export interface PreviewHost {
   /** Current value in the copy file being edited (page + language). */
   get(path: Path): Json | undefined;
   set(path: Path, value: string): void;
-  /** A text or heading was clicked: show its field in the side panel. */
-  select(path: Path): void;
-  /** A photo was clicked. */
+  /** An element was clicked (or focused): show it in the inspector. */
+  select(info: Inspect): void;
+  /** A click on the page outside any editable element. */
+  deselect(): void;
+  /** Short name for an element, shown in its tag on the page. */
+  label(sel: Selection): string;
+  /** A photo was double-clicked: open the file picker for it. */
   pickImage(key: string): void;
   /** Whether a text/heading or photo differs from the last saved version. */
   changed(path: Path): boolean;
@@ -41,6 +59,22 @@ function decode(digits: string): Path {
 }
 
 const key = (path: Path) => path.join('.');
+
+/** The part of an element actually on screen: its box cut down by every ancestor that clips it. */
+function visibleRect(el: HTMLElement): DOMRect {
+  const view = el.ownerDocument.defaultView!;
+  let { left, top, right, bottom } = el.getBoundingClientRect();
+  for (let n = el.parentElement; n && n !== el.ownerDocument.body; n = n.parentElement) {
+    const cs = view.getComputedStyle(n);
+    if (cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none') continue;
+    const r = n.getBoundingClientRect();
+    left = Math.max(left, r.left);
+    top = Math.max(top, r.top);
+    right = Math.min(right, r.right);
+    bottom = Math.min(bottom, r.bottom);
+  }
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
 const isHtml = (v: string) => /[<&]/.test(v);
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 
@@ -60,7 +94,8 @@ function cleanHtml(el: HTMLElement): string {
   const walk = (node: Node) => {
     node.childNodes.forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) out.push(esc(child.textContent ?? ''));
-      else if (child instanceof HTMLElement && /^(STRONG|B)$/.test(child.tagName)) {
+      // Elements from the preview frame belong to its window, so `instanceof HTMLElement` is always false here.
+      else if (child.nodeType === Node.ELEMENT_NODE && /^(STRONG|B)$/.test((child as Element).tagName)) {
         out.push('<strong>');
         walk(child);
         out.push('</strong>');
@@ -75,27 +110,58 @@ const STYLE = `
 html[data-cms-mode='edit'] [data-cms],
 html[data-cms-mode='edit'] [data-cms-title],
 html[data-cms-mode='edit'] img[data-cms-img] {
-  outline: 1.5px dashed transparent;
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
   transition: outline-color .12s;
 }
-html[data-cms-mode='edit'] [data-cms]:hover,
-html[data-cms-mode='edit'] [data-cms-title]:hover,
-html[data-cms-mode='edit'] img[data-cms-img]:hover { outline-color: rgba(37,99,235,.75); }
+html[data-cms-mode='edit'] [data-cms-hover] { outline-color: rgba(20, 110, 245, .9); }
 html[data-cms-mode='edit'] [data-cms] { cursor: text; }
-html[data-cms-mode='edit'] [data-cms-title], html[data-cms-mode='edit'] img[data-cms-img] { cursor: pointer; }
-html[data-cms-mode='edit'] [data-cms]:focus { outline: 2px solid #2563eb; outline-offset: 3px; }
-html[data-cms-mode='edit'] [data-cms-active] { outline: 2px solid #2563eb !important; outline-offset: 3px; }
-html[data-cms-mode='edit'] .cms-img-wrap { position: relative; }
+html[data-cms-mode='edit'] [data-cms-title], html[data-cms-mode='edit'] img[data-cms-img] { cursor: default; }
+html[data-cms-mode='edit'] [data-cms]:focus { outline: 2px solid #146ef5; outline-offset: 2px; }
+html[data-cms-mode='edit'] [data-cms-active] { outline: 2px solid #146ef5 !important; outline-offset: 2px; }
+/* Photos are often cropped by their frame: they get an overlay box (.cms-box) sized to the visible part instead. */
+html[data-cms-mode='edit'] img[data-cms-active], html[data-cms-mode='edit'] img[data-cms-hover] { outline-color: transparent !important; }
+.cms-box {
+  position: fixed;
+  z-index: 2147483646;
+  display: none;
+  border: 2px solid #146ef5;
+  pointer-events: none;
+}
+.cms-box[data-on] { display: block; }
+.cms-box--hover { border-width: 1px; border-color: rgba(20, 110, 245, .9); }
+html[data-cms-mode='preview'] .cms-box { display: none !important; }
 html[data-cms-mode='edit'] [data-cms-changed] {
   background-color: rgba(255, 196, 0, .28);
   box-shadow: 0 0 0 3px rgba(255, 196, 0, .28);
   border-radius: 2px;
 }
-html[data-cms-mode='edit'] img[data-cms-changed] { outline: 3px solid rgba(232, 168, 0, .9); outline-offset: -3px; }
+html[data-cms-mode='edit'] img[data-cms-changed] { box-shadow: inset 0 0 0 3px rgba(232, 168, 0, .9); }
 html[data-cms-mode='edit'][data-cms-alt] [data-cms-changed] { cursor: alias; background-color: rgba(255, 196, 0, .5); }
 html[data-cms-mode='edit'][data-cms-alt] img[data-cms-changed] { filter: brightness(.85); }
+
+/* Element name tags (Webflow-style), drawn outside the zoomed <body>. */
+.cms-tag {
+  position: fixed;
+  z-index: 2147483647;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  max-width: 280px;
+  padding: 2px 7px 3px;
+  border-radius: 3px 3px 3px 0;
+  background: #146ef5;
+  color: #fff;
+  font: 600 11px/1.4 'Inter', system-ui, sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cms-tag[data-on] { display: block; }
+.cms-tag--hover { background: rgba(20, 110, 245, .82); }
+html[data-cms-mode='preview'] .cms-tag { display: none !important; }
 `;
 
 export class Preview {
@@ -107,6 +173,13 @@ export class Preview {
   private images: Array<{ key: string; el: HTMLImageElement }> = [];
   private mode: 'edit' | 'preview' = 'edit';
   private onLoaded: (() => void) | null = null;
+  private selected: Selection | null = null;
+  private hovered: HTMLElement | null = null;
+  private tagSel: HTMLElement | null = null;
+  private tagHover: HTMLElement | null = null;
+  private boxSel: HTMLElement | null = null;
+  private boxHover: HTMLElement | null = null;
+  private tagFrame = 0;
 
   constructor(
     private readonly frame: HTMLIFrameElement,
@@ -137,15 +210,117 @@ export class Preview {
       }
   }
 
-  /** Highlights the elements showing `path` and scrolls the first into view. */
-  reveal(path: Path) {
+  /** The element on the page showing a selection (the first visible one). */
+  private elementFor(sel: Selection): HTMLElement | undefined {
+    const els =
+      sel.kind === 'image'
+        ? this.images.filter((i) => i.key === sel.key).map((i) => i.el as HTMLElement)
+        : ((sel.kind === 'text' ? this.targets : this.titles).get(key(sel.path))?.els ?? []);
+    return els.find((el) => el.getClientRects().length > 0) ?? els[0];
+  }
+
+  /** Outlines the selected element (or clears the selection), optionally scrolling it into view. */
+  setSelected(sel: Selection | null, scroll = false) {
+    this.selected = sel;
     if (!this.doc) return;
     this.doc.querySelectorAll('[data-cms-active]').forEach((el) => el.removeAttribute('data-cms-active'));
-    const els = this.targets.get(key(path))?.els ?? this.titles.get(key(path))?.els ?? [];
-    const visible = els.find((el) => el.getClientRects().length > 0);
-    if (!visible) return;
-    visible.setAttribute('data-cms-active', '');
-    visible.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const el = sel && this.elementFor(sel);
+    if (el) {
+      el.setAttribute('data-cms-active', '');
+      if (scroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    this.placeTags();
+  }
+
+  /** Scrolls the page to a section (a CSS selector such as #about). */
+  scrollTo(selector: string) {
+    const el = this.doc?.querySelector(selector);
+    el?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  /** Keeps the name tags pinned to their elements (after scrolling, typing, resizing). */
+  private placeTags() {
+    cancelAnimationFrame(this.tagFrame);
+    this.tagFrame = requestAnimationFrame(() => {
+      const put = (tag: HTMLElement | null, box: HTMLElement | null, el: HTMLElement | null | undefined, text: string) => {
+        if (!tag || !box) return;
+        box.removeAttribute('data-on');
+        const isImg = el?.tagName === 'IMG'; // not `instanceof`: the element lives in the frame's window
+        const r = el && (isImg ? visibleRect(el) : el.getBoundingClientRect());
+        if (!el || !r || (r.width === 0 && r.height === 0)) return tag.removeAttribute('data-on');
+        if (isImg) {
+          Object.assign(box.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
+          box.setAttribute('data-on', '');
+        }
+        tag.textContent = text;
+        tag.setAttribute('data-on', '');
+        const h = tag.offsetHeight;
+        const top = r.top - h - 3 < 0 ? Math.max(r.top, 0) : r.top - h - 3;
+        tag.style.top = `${top}px`;
+        tag.style.left = `${Math.max(0, r.left - 2)}px`;
+      };
+      const selEl = this.selected ? this.elementFor(this.selected) : null;
+      put(this.tagSel, this.boxSel, selEl, this.selected ? this.host.label(this.selected) : '');
+      const hoverSel = this.hovered && this.hovered !== selEl ? this.selectionOf(this.hovered) : null;
+      put(this.tagHover, this.boxHover, hoverSel ? this.hovered : null, hoverSel ? this.host.label(hoverSel) : '');
+    });
+  }
+
+  /** The selection an element on the page stands for, if any. */
+  private selectionOf(el: HTMLElement): Selection | null {
+    if (el.dataset.cmsImg) return { kind: 'image', key: el.dataset.cmsImg };
+    if (el.dataset.cms) {
+      const t = this.targets.get(el.dataset.cms);
+      return t ? { kind: 'text', path: t.path } : null;
+    }
+    if (el.dataset.cmsTitle) {
+      const t = this.titles.get(el.dataset.cmsTitle);
+      return t ? { kind: 'title', path: t.path } : null;
+    }
+    return null;
+  }
+
+  /** The brand colours an element is drawn with, and the firm link it sits in. */
+  private inspect(el: HTMLElement, sel: Selection): Inspect {
+    const view = el.ownerDocument.defaultView!;
+    const rgb = (c: string) => {
+      const m = c.match(/rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/);
+      return m ? { hex: '#' + [m[1], m[2], m[3]].map((n) => Math.round(+n).toString(16).padStart(2, '0')).join(''), a: m[4] === undefined ? 1 : +m[4] } : null;
+    };
+    const byHex = new Map<string, string>();
+    for (const [k, v] of Object.entries(this.host.colors())) if (!byHex.has(v.toLowerCase())) byHex.set(v.toLowerCase(), k);
+
+    const colors: Inspect['colors'] = [];
+    const add = (role: string, css: string) => {
+      const c = rgb(css);
+      const k = c && c.a > 0.5 ? byHex.get(c.hex) : undefined;
+      if (k && !colors.some((x) => x.key === k)) colors.push({ role, key: k });
+    };
+    if (sel.kind !== 'image') {
+      add('Text', view.getComputedStyle(el).color);
+      el.querySelectorAll<HTMLElement>('.tone-primary').forEach((s) => add('Highlighted words', view.getComputedStyle(s).color));
+      el.querySelectorAll<HTMLElement>('.tone-muted').forEach((s) => add('Soft words', view.getComputedStyle(s).color));
+    }
+    for (let n: HTMLElement | null = sel.kind === 'image' ? null : el; n && n !== el.ownerDocument.documentElement; n = n.parentElement) {
+      const c = rgb(view.getComputedStyle(n).backgroundColor);
+      if (c && c.a > 0.5) {
+        add('Background', view.getComputedStyle(n).backgroundColor);
+        break;
+      }
+    }
+
+    let link: string | undefined;
+    const href = el.closest('a')?.getAttribute('href');
+    const firm = (getAt(this.built?.settings, ['firm']) ?? {}) as Record<string, string>;
+    if (href) link = Object.keys(firm).find((k) => firm[k] === href && href !== '#');
+    return { sel, colors, link };
+  }
+
+  private choose(el: HTMLElement) {
+    const sel = this.selectionOf(el);
+    if (!sel) return;
+    this.setSelected(sel);
+    this.host.select(this.inspect(el, sel));
   }
 
   /** Brings every mapped element up to date with the current content. */
@@ -188,6 +363,7 @@ export class Preview {
     const colors = this.host.colors();
     for (const [name, value] of Object.entries(colors))
       doc.documentElement.style.setProperty(`--color-${name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}`, value);
+    this.placeTags();
 
     for (const { key: k, el } of this.images) {
       const src = this.host.imageSrc(k);
@@ -233,11 +409,24 @@ export class Preview {
     style.textContent = STYLE;
     doc.head.append(style);
 
+    this.tagSel = doc.createElement('div');
+    this.tagSel.className = 'cms-tag';
+    this.tagHover = doc.createElement('div');
+    this.tagHover.className = 'cms-tag cms-tag--hover';
+    // On <html>, not <body>: the site zooms <body> on very wide screens, which would misplace fixed tags.
+    this.boxSel = doc.createElement('div');
+    this.boxSel.className = 'cms-box';
+    this.boxHover = doc.createElement('div');
+    this.boxHover.className = 'cms-box cms-box--hover';
+    doc.documentElement.append(this.boxHover, this.boxSel, this.tagHover, this.tagSel);
+    this.hovered = null;
+
     this.mapText(doc);
     this.mapImages(doc);
     this.listen(doc);
     this.setMode(this.mode);
     this.sync();
+    this.setSelected(this.selected);
     this.onLoaded?.();
   }
 
@@ -335,7 +524,6 @@ export class Preview {
   }
 
   private listen(doc: Document) {
-    const pathOf = (el: HTMLElement) => this.targets.get(el.dataset.cms ?? '')?.path;
 
     /** The edited text, heading or photo under an Option/Alt-click, if any. */
     const resettable = (e: MouseEvent) => {
@@ -377,25 +565,91 @@ export class Preview {
     doc.addEventListener('mousemove', (e) => setAlt(e.altKey), { passive: true });
     doc.defaultView?.addEventListener('blur', () => setAlt(false));
 
+    // A click in a paragraph's padding or between its lines lands on the paragraph, not the span holding
+    // its text: when the block shows exactly one field and nothing else, treat it as that field.
+    // Only within the text's own box, so empty space beside a short line (e.g. over the hero photo) isn't caught.
+    const fieldInside = (target: Element, e: MouseEvent) => {
+      const inner = target.querySelector?.<HTMLElement>('[data-cms], [data-cms-title]');
+      if (!inner || squash(target.textContent ?? '') !== squash(inner.textContent ?? '')) return null;
+      const r = inner.getBoundingClientRect();
+      const pad = 6;
+      const inside = e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+      return inside ? inner : null;
+    };
+
+    // Photos often sit under a shade or caption layer: look through those for the photo underneath.
+    const photoUnder = (e: MouseEvent) =>
+      (doc.elementsFromPoint(e.clientX, e.clientY).find((el) => el.matches('img[data-cms-img]')) as HTMLImageElement | undefined) ?? null;
+
     // In edit mode, clicks edit instead of following links or opening pop-ups.
     doc.addEventListener(
       'click',
       (e) => {
         if (this.mode !== 'edit') return;
         const target = e.target as Element;
-        const text = target.closest<HTMLElement>('[data-cms]');
-        const title = target.closest<HTMLElement>('[data-cms-title]');
-        const img = target.closest<HTMLImageElement>('img[data-cms-img]');
+        const inner = target.closest('[data-cms], [data-cms-title]') ? null : fieldInside(target, e);
+        const text = target.closest<HTMLElement>('[data-cms]') ?? (inner?.dataset.cms ? inner : null);
+        const title = target.closest<HTMLElement>('[data-cms-title]') ?? (inner?.dataset.cmsTitle ? inner : null);
+        const img = target.closest<HTMLImageElement>('img[data-cms-img]') ?? (text || title ? null : photoUnder(e));
         if (target.closest('a, button, label, summary, [data-modal], [role="button"]') || text || title || img) {
           e.preventDefault();
           e.stopPropagation();
         }
-        if (img) this.host.pickImage(img.dataset.cmsImg!);
-        else if (text) this.host.select(pathOf(text)!);
-        else if (title) this.host.select(this.titles.get(title.dataset.cmsTitle!)!.path);
+        const picked = img ?? text ?? title;
+        if (picked) this.choose(picked);
+        else if (this.selected) {
+          this.setSelected(null);
+          this.host.deselect();
+        }
       },
       true,
     );
+
+    // Double-click a photo to replace it straight away.
+    doc.addEventListener(
+      'dblclick',
+      (e) => {
+        if (this.mode !== 'edit') return;
+        const target = e.target as Element;
+        if (target.closest('[data-cms], [data-cms-title]')) return;
+        const img = target.closest<HTMLImageElement>('img[data-cms-img]') ?? photoUnder(e);
+        if (!img) return;
+        e.preventDefault();
+        this.host.pickImage(img.dataset.cmsImg!);
+      },
+      true,
+    );
+
+    // Hover: outline the element under the pointer and show its name.
+    const hoverable = '[data-cms], [data-cms-title], img[data-cms-img]';
+    doc.addEventListener(
+      'mouseover',
+      (e) => {
+        if (this.mode !== 'edit') return;
+        const target = e.target as Element;
+        const el = target.closest<HTMLElement>(hoverable) ?? fieldInside(target, e) ?? photoUnder(e);
+        if (el === this.hovered) return;
+        this.hovered?.removeAttribute('data-cms-hover');
+        this.hovered = el;
+        el?.setAttribute('data-cms-hover', '');
+        this.placeTags();
+      },
+      { passive: true },
+    );
+    doc.documentElement.addEventListener('mouseleave', () => {
+      this.hovered?.removeAttribute('data-cms-hover');
+      this.hovered = null;
+      this.placeTags();
+    });
+    doc.addEventListener('scroll', () => this.placeTags(), { passive: true, capture: true });
+    doc.defaultView?.addEventListener('resize', () => this.placeTags());
+
+    // Escape (outside a text being typed in) clears the selection.
+    doc.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || (e.target as Element).closest?.('[data-cms]') || !this.selected) return;
+      this.setSelected(null);
+      this.host.deselect();
+    });
 
     doc.addEventListener('input', (e) => {
       const el = (e.target as Element).closest?.<HTMLElement>('[data-cms]');
@@ -405,6 +659,7 @@ export class Preview {
       this.host.set(t.path, value);
       for (const other of t.els) if (other !== el) t.html ? (other.innerHTML = value) : (other.textContent = value);
       this.markChanges();
+      this.placeTags();
     });
 
     doc.addEventListener('keydown', (e) => {
@@ -429,7 +684,7 @@ export class Preview {
 
     doc.addEventListener('focusin', (e) => {
       const el = (e.target as Element).closest?.<HTMLElement>('[data-cms]');
-      if (el) this.host.select(pathOf(el)!);
+      if (el && this.mode === 'edit') this.choose(el);
     });
   }
 }

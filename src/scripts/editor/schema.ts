@@ -23,6 +23,8 @@ export interface SectionDef {
 	hint?: string;
 	/** A settings.json list shown under the copy. */
 	extra?: { key: string; label: string; hint: string };
+	/** Where the section sits on the page: the Navigator scrolls the preview there. */
+	anchor?: string;
 }
 
 export const GROUPS: Record<SectionDef['group'], string> = {
@@ -32,18 +34,18 @@ export const GROUPS: Record<SectionDef['group'], string> = {
 };
 
 export const SECTIONS: SectionDef[] = [
-	{ id: 'hero', label: 'Hero', group: 'page', kind: 'copy', hint: 'The big heading and photo at the top of the page.' },
-	{ id: 'approach', label: 'Our approach', group: 'page', kind: 'copy', hint: '“Listen, Understand, Advocate” below the hero.' },
-	{ id: 'about', label: 'About us', group: 'page', kind: 'copy', hint: 'The heading and the “Who We Are” and “Our Mission” cards.' },
-	{ id: 'lawyer', label: 'About our lawyer', group: 'page', kind: 'copy', hint: 'Rushda’s introduction, biography and photo caption.' },
-	{ id: 'practice', label: 'Practice areas', group: 'page', kind: 'copy', hint: 'The five areas of law, each with a “Read more” text.' },
-	{ id: 'testimonials', label: 'Testimonials', group: 'page', kind: 'copy', hint: 'Client reviews in the sliding carousel. Add, remove or reorder them.' },
-	{ id: 'faq', label: 'FAQ', group: 'page', kind: 'copy', hint: 'Questions and answers. Add, remove or reorder them.' },
-	{ id: 'contact', label: 'Contact banner', group: 'page', kind: 'copy', hint: 'The dark call to action near the bottom.' },
-	{ id: 'footer', label: 'Footer', group: 'page', kind: 'copy' },
+	{ id: 'hero', label: 'Hero', group: 'page', kind: 'copy', hint: 'The big heading and photo at the top of the page.', anchor: '#top' },
+	{ id: 'approach', label: 'Our approach', group: 'page', kind: 'copy', hint: '“Listen, Understand, Advocate” below the hero.', anchor: '#pillars' },
+	{ id: 'about', label: 'About us', group: 'page', kind: 'copy', hint: 'The heading and the “Who We Are” and “Our Mission” cards.', anchor: '#about' },
+	{ id: 'lawyer', label: 'About our lawyer', group: 'page', kind: 'copy', hint: 'Rushda’s introduction, biography and photo caption.', anchor: '#rushda' },
+	{ id: 'practice', label: 'Practice areas', group: 'page', kind: 'copy', hint: 'The five areas of law, each with a “Read more” text.', anchor: '#practice' },
+	{ id: 'testimonials', label: 'Testimonials', group: 'page', kind: 'copy', hint: 'Client reviews in the sliding carousel. Add, remove or reorder them.', anchor: '#testimonials' },
+	{ id: 'faq', label: 'FAQ', group: 'page', kind: 'copy', hint: 'Questions and answers. Add, remove or reorder them.', anchor: '#faq' },
+	{ id: 'contact', label: 'Contact banner', group: 'page', kind: 'copy', hint: 'The dark call to action near the bottom.', anchor: '#contact' },
+	{ id: 'footer', label: 'Footer', group: 'page', kind: 'copy', anchor: 'footer' },
 
-	{ id: 'details', label: 'Address, phone & hours', group: 'shared', kind: 'copy', hint: 'Contact details shown in the footer.' },
-	{ id: 'nav', label: 'Menu', group: 'shared', kind: 'copy', hint: 'The name and links in the top bar.' },
+	{ id: 'details', label: 'Address, phone & hours', group: 'shared', kind: 'copy', hint: 'Contact details shown in the footer.', anchor: 'footer' },
+	{ id: 'nav', label: 'Menu', group: 'shared', kind: 'copy', hint: 'The name and links in the top bar.', anchor: '#top' },
 	{ id: 'meta', label: 'Search & sharing', group: 'shared', kind: 'copy', hint: 'What Google and social networks show for this page.' },
 
 	{ id: 'colors', label: 'Colours', group: 'look', kind: 'colors', hint: 'Brand colours used across the site.' },
@@ -151,12 +153,13 @@ export const COLORS: Array<{ key: string; name: string; use: string; default: st
 	{ key: 'wordmark', name: 'Footer wordmark', use: 'The large “RUYA LAW” at the bottom', default: '#2a3e63' },
 ];
 
-export const IMAGES: Array<{ key: string; label: string }> = [
-	{ key: 'hero', label: 'Hero photo' },
-	{ key: 'portrait', label: 'Lawyer photo' },
-	{ key: 'practiceImmigration', label: 'Practice area: Immigration' },
-	{ key: 'practiceRealEstate', label: 'Practice area: Real estate' },
-	{ key: 'practiceInjury', label: 'Practice area: Personal injury' },
-	{ key: 'practiceWills', label: 'Practice area: Wills & estates' },
-	{ key: 'practiceBusiness', label: 'Practice area: Business' },
+/** `alt`: the copy field holding the photo's description (read by screen readers), if it has one. */
+export const IMAGES: Array<{ key: string; label: string; alt?: string; shape: string }> = [
+	{ key: 'hero', label: 'Hero photo', alt: 'hero.imageAlt', shape: 'Portrait (tall) photo' },
+	{ key: 'portrait', label: 'Lawyer photo', alt: 'lawyer.imageAlt', shape: 'Portrait (tall) photo' },
+	{ shape: 'Square image', key: 'practiceImmigration', label: 'Practice area: Immigration' },
+	{ shape: 'Square image', key: 'practiceRealEstate', label: 'Practice area: Real estate' },
+	{ shape: 'Square image', key: 'practiceInjury', label: 'Practice area: Personal injury' },
+	{ shape: 'Square image', key: 'practiceWills', label: 'Practice area: Wills & estates' },
+	{ shape: 'Square image', key: 'practiceBusiness', label: 'Practice area: Business' },
 ];

@@ -4,7 +4,8 @@
  * Cloudflare rebuilds the site from that commit automatically.
  */
 import { GitHub, GitHubError, REPO, type FileChange } from './github';
-import { Preview } from './preview';
+import { Preview, selKey, type Inspect, type Selection } from './preview';
+import { customSelect, type CustomSelect } from './select';
 import {
   COLORS,
   FIXED_LISTS,
@@ -61,6 +62,9 @@ let lang: Lang = 'en';
 let sectionId = 'hero';
 let preview: Preview;
 let mode: 'edit' | 'preview' = 'edit';
+/** The element selected on the page; the side panel shows its inspector instead of a section form. */
+let selection: Inspect | null = null;
+let pageSelect: CustomSelect;
 let saving = false;
 let deployRun = 0;
 /** Files committed to the drafts branch that aren't live yet. */
@@ -178,6 +182,10 @@ function textField(key: FileKey, path: Path, label: string, opts: { hideLabel?: 
     mark();
     afterEdit();
   });
+  // In a section form, point at the element on the page while its field is being edited.
+  input.addEventListener('focus', () => {
+    if (!selection && key === fileKey(page, lang)) preview?.setSelected({ kind: 'text', path }, true);
+  });
 
   const head = h('div', { class: 'f__head' }, h('label', { for: id, class: opts.hideLabel ? 'sr-only' : undefined }, label));
   if (input instanceof HTMLTextAreaElement) {
@@ -232,13 +240,13 @@ function titleField(key: FileKey, path: Path, label: string): HTMLElement {
   const parts = getAt(file(key).data, path) as Json[];
   const colors = (file(fileKey(page, 'settings')).data as JsonObject).colors as Record<string, string>;
   const wrap = h('div', { class: 'f title-ed', 'data-path': pathKey(path) });
-  const preview = h('div', { class: 'title-ed__preview', 'aria-hidden': 'true' });
+  const sample = h('div', { class: 'title-ed__preview', 'aria-hidden': 'true' });
 
   const mark = () =>
     wrap.classList.toggle('is-changed', JSON.stringify(getAt(file(key).original, path)) !== JSON.stringify(parts));
 
   const drawPreview = () => {
-    preview.replaceChildren(
+    sample.replaceChildren(
       ...parts.map((part) =>
         typeof part === 'string'
           ? document.createTextNode(part)
@@ -255,28 +263,32 @@ function titleField(key: FileKey, path: Path, label: string): HTMLElement {
     const tone = typeof part === 'string' ? 'plain' : String((part as JsonObject).tone);
     const input = h('input', { type: 'text', 'aria-label': `Part ${i + 1} text`, lang });
     input.value = text;
-    const select = h(
-      'select',
-      { 'aria-label': `Part ${i + 1} colour` },
-      h('option', { value: 'plain' }, 'Normal text'),
-      h('option', { value: 'primary' }, 'Brand colour'),
-      h('option', { value: 'muted' }, 'Soft grey'),
-    );
-    select.value = tone;
     const update = () => {
       parts[i] = select.value === 'plain' ? input.value : { text: input.value, tone: select.value };
       drawPreview();
       mark();
       afterEdit();
     };
+    const select = customSelect({
+      label: `Part ${i + 1} colour`,
+      value: tone,
+      options: [
+        { value: 'plain', label: 'Normal', swatch: colors.ink },
+        { value: 'primary', label: 'Brand', swatch: colors.navy },
+        { value: 'muted', label: 'Soft grey', swatch: colors.soft },
+      ],
+      onChange: update,
+    });
     input.addEventListener('input', update);
-    select.addEventListener('change', update);
+    input.addEventListener('focus', () => {
+      if (!selection) preview?.setSelected({ kind: 'title', path }, true);
+    });
     rows.append(
       h(
         'div',
         { class: 'title-ed__row' },
         input,
-        select,
+        select.el,
         h('button', {
           type: 'button',
           class: 'icon-btn',
@@ -295,7 +307,7 @@ function titleField(key: FileKey, path: Path, label: string): HTMLElement {
   drawPreview();
   wrap.append(
     h('div', { class: 'f__head' }, h('span', { class: 'f__label' }, label)),
-    preview,
+    sample,
     rows,
     h('div', { class: 'title-ed__foot' },
       h('button', { type: 'button', class: 'link-btn', onclick: () => { parts.push(''); rerender(); } }, '+ Add a part'),
@@ -405,50 +417,50 @@ function renderValue(key: FileKey, path: Path, value: Json, label: string, depth
 
 /* ------------------------------------------------------- custom sections */
 
-function renderColors(): HTMLElement {
+/** One brand colour: chip with a picker, name, where it's used, hex code and reset. */
+function colorRow(c: (typeof COLORS)[number], role?: string): HTMLElement {
   const key = fileKey(page, 'settings');
   const colors = (file(key).data as JsonObject).colors as Record<string, string>;
   const original = (file(key).original as JsonObject).colors as Record<string, string>;
-
-  const grid = h('div', { class: 'swatches' });
-  for (const c of COLORS) {
-    const id = nextId();
-    const card = h('div', { class: 'swatch' });
-    const picker = h('input', { type: 'color', id, 'aria-label': `${c.name} colour` });
-    const hex = h('input', { type: 'text', class: 'swatch__hex', 'aria-label': `${c.name} hex code`, spellcheck: 'false', maxlength: 7 });
-    const reset = h('button', { type: 'button', class: 'link-btn' }, 'Use default');
-    const sync = () => {
-      picker.value = colors[c.key];
-      hex.value = colors[c.key];
-      card.classList.toggle('is-changed', colors[c.key] !== original[c.key]);
-      reset.hidden = colors[c.key].toLowerCase() === c.default;
-    };
-    const set = (v: string) => {
-      colors[c.key] = v.toLowerCase();
-      sync();
-      afterEdit();
-    };
-    picker.addEventListener('input', () => set(picker.value));
-    hex.addEventListener('input', () => {
-      const v = hex.value.trim().replace(/^([^#])/, '#$1');
-      if (/^#[0-9a-f]{6}$/i.test(v)) set(v);
-    });
-    hex.addEventListener('blur', sync);
-    reset.addEventListener('click', () => set(c.default));
-    card.append(
-      h('label', { class: 'swatch__chip', for: id }, picker),
-      h('div', { class: 'swatch__info' }, h('strong', {}, c.name), h('small', {}, c.use)),
-      h('div', { class: 'swatch__edit' }, hex, reset),
-    );
-    grid.append(card);
+  const id = nextId();
+  const card = h('div', { class: 'swatch' });
+  const picker = h('input', { type: 'color', id, 'aria-label': `${c.name} colour` });
+  const hex = h('input', { type: 'text', class: 'swatch__hex', 'aria-label': `${c.name} hex code`, spellcheck: 'false', maxlength: 7 });
+  const reset = h('button', { type: 'button', class: 'link-btn', title: `Back to the default (${c.default})` }, 'Default');
+  const sync = () => {
+    picker.value = colors[c.key];
+    hex.value = colors[c.key];
+    card.classList.toggle('is-changed', colors[c.key] !== original[c.key]);
+    reset.hidden = colors[c.key].toLowerCase() === c.default;
+  };
+  const set = (v: string) => {
+    colors[c.key] = v.toLowerCase();
     sync();
-  }
+    afterEdit();
+  };
+  picker.addEventListener('input', () => set(picker.value));
+  hex.addEventListener('input', () => {
+    const v = hex.value.trim().replace(/^([^#])/, '#$1');
+    if (/^#[0-9a-f]{6}$/i.test(v)) set(v);
+  });
+  hex.addEventListener('blur', sync);
+  reset.addEventListener('click', () => set(c.default));
+  card.append(
+    h('label', { class: 'swatch__chip', for: id }, picker),
+    h('div', { class: 'swatch__info' }, role && h('span', { class: 'swatch__role' }, role), h('strong', {}, c.name), h('small', {}, c.use)),
+    h('div', { class: 'swatch__edit' }, hex, reset),
+  );
+  sync();
+  return card;
+}
 
+function renderColors(): HTMLElement {
+  const colors = (file(fileKey(page, 'settings')).data as JsonObject).colors as Record<string, string>;
   return h(
     'div',
     { class: 'stack' },
-    h('p', { class: 'note' }, 'Colours change on the page as you pick them.'),
-    grid,
+    h('p', { class: 'note' }, 'Colours change on the page as you pick them. Tip: click anything on the page to see just the colours it uses.'),
+    h('div', { class: 'swatches' }, ...COLORS.map((c) => colorRow(c))),
     h('div', {},
       h('button', {
         type: 'button',
@@ -556,58 +568,68 @@ function imageSrc(imageKey: string): string {
   return uploads.get(`${page}/${imageKey}`)?.previewUrl ?? savedPreviews.get(path) ?? path;
 }
 
+/** A photo: thumbnail (drop a file on it), name, Replace and Undo. */
+function imageCard(img: (typeof IMAGES)[number], opts: { large?: boolean } = {}): HTMLElement {
+  const images = (file(fileKey(page, 'settings')).data as JsonObject).images as Record<string, string>;
+  const pending = uploads.get(`${page}/${img.key}`);
+  const thumb = h('div', { class: 'img-card__thumb', title: 'Drop a new photo here' });
+  const pic = h('img', { src: imageSrc(img.key), alt: '', loading: 'lazy' });
+  pic.addEventListener('error', () => {
+    // Photos committed but not pushed yet exist only on the drafts branch.
+    const fallback = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${REPO.drafts}/public${images[img.key]}`;
+    if (images[img.key].startsWith('/images/uploads/') && pic.src !== fallback) pic.src = fallback;
+    else thumb.replaceChildren(h('span', { class: 'img-card__empty' }, 'No photo yet'));
+  });
+  thumb.append(pic);
+  thumb.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    thumb.classList.add('is-drop');
+  });
+  thumb.addEventListener('dragleave', () => thumb.classList.remove('is-drop'));
+  thumb.addEventListener('drop', (e) => {
+    e.preventDefault();
+    thumb.classList.remove('is-drop');
+    const chosen = e.dataTransfer?.files?.[0];
+    if (chosen && chosen.type.startsWith('image/')) void replaceImage(img.key, chosen);
+  });
+
+  const fileInput = h('input', { type: 'file', accept: IMAGE_TYPES, class: 'sr-only' });
+  fileInput.addEventListener('change', () => {
+    const chosen = fileInput.files?.[0];
+    if (chosen) void replaceImage(img.key, chosen);
+  });
+
+  return h(
+    'figure',
+    { class: `img-card${opts.large ? ' img-card--large' : ''}${pending ? ' is-changed' : ''}` },
+    thumb,
+    h('figcaption', {},
+      !opts.large && h('strong', {}, img.label),
+      h('small', {}, pending ? 'New photo, not saved yet' : images[img.key].split('/').pop() ?? ''),
+    ),
+    h('div', { class: 'img-card__actions' },
+      h('label', { class: 'btn btn--small' }, 'Replace photo', fileInput),
+      pending &&
+        h('button', {
+          type: 'button',
+          class: 'link-btn',
+          onclick: () => {
+            URL.revokeObjectURL(pending.previewUrl);
+            images[img.key] = pending.previous;
+            uploads.delete(`${page}/${img.key}`);
+            rerender();
+          },
+        }, 'Undo'),
+    ),
+  );
+}
+
 function renderImages(): HTMLElement {
-  const key = fileKey(page, 'settings');
-  const images = (file(key).data as JsonObject).images as Record<string, string>;
-  const grid = h('div', { class: 'images' });
-
-  for (const img of IMAGES) {
-    const pending = uploads.get(`${page}/${img.key}`);
-    const src = pending?.previewUrl ?? savedPreviews.get(images[img.key]) ?? images[img.key];
-    const thumb = h('div', { class: 'img-card__thumb' });
-    const pic = h('img', { src, alt: '', loading: 'lazy' });
-    pic.addEventListener('error', () => {
-      // Photos committed but not pushed yet exist only on the drafts branch.
-      const fallback = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${REPO.drafts}/public${images[img.key]}`;
-      if (images[img.key].startsWith('/images/uploads/') && pic.src !== fallback) pic.src = fallback;
-      else thumb.replaceChildren(h('span', { class: 'img-card__empty' }, 'No photo yet'));
-    });
-    thumb.append(pic);
-
-    const fileInput = h('input', { type: 'file', accept: IMAGE_TYPES, class: 'sr-only' });
-    fileInput.addEventListener('change', () => {
-      const chosen = fileInput.files?.[0];
-      if (chosen) void replaceImage(img.key, chosen);
-    });
-
-    const card = h(
-      'figure',
-      { class: `img-card${pending ? ' is-changed' : ''}` },
-      thumb,
-      h('figcaption', {}, h('strong', {}, img.label), h('small', {}, pending ? 'New photo, not saved yet' : images[img.key].split('/').pop() ?? '')),
-      h('div', { class: 'img-card__actions' },
-        h('label', { class: 'btn btn--small' }, 'Replace photo', fileInput),
-        pending &&
-          h('button', {
-            type: 'button',
-            class: 'link-btn',
-            onclick: () => {
-              URL.revokeObjectURL(pending.previewUrl);
-              images[img.key] = pending.previous;
-              uploads.delete(`${page}/${img.key}`);
-              rerender();
-            },
-          }, 'Undo'),
-      ),
-    );
-    grid.append(card);
-  }
-
   return h(
     'div',
     { class: 'stack' },
-    h('p', { class: 'note' }, 'Large photos are resized automatically. Use a portrait (tall) photo for the hero and lawyer photo, and a square image for practice areas. Image descriptions are edited in each section’s text.'),
-    grid,
+    h('p', { class: 'note' }, 'Large photos are resized automatically. Use a portrait (tall) photo for the hero and lawyer photo, and a square image for practice areas. Tip: click a photo on the page to select it, or double-click it to replace it.'),
+    h('div', { class: 'images' }, ...IMAGES.map((img) => imageCard(img))),
   );
 }
 
@@ -633,6 +655,11 @@ function sectionHasChanges(def: SectionDef, p: PageId = page): boolean {
 function renderPanel() {
   const panel = $('#panel');
   panel.replaceChildren();
+  panel.classList.toggle('is-inspector', !!selection);
+  if (selection) {
+    panel.append(renderInspector(selection));
+    return;
+  }
 
   const def = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0];
   const bothLangs = def.kind !== 'copy';
@@ -672,34 +699,154 @@ function renderPanel() {
   }
 }
 
-function renderSectionSelect() {
-  const select = $<HTMLSelectElement>('#section');
-  select.replaceChildren(
-    ...Object.entries(GROUPS).map(([group, label]) =>
-      h('optgroup', { label }, ...SECTIONS.filter((s) => s.group === group).map((s) => h('option', { value: s.id }, s.label))),
-    ),
-  );
-  select.value = sectionId;
+/* ------------------------------------------------------------ inspector */
+
+/** The section an element belongs to (a photo: the section it appears in). */
+function sectionOf(sel: Selection): string {
+  if (sel.kind !== 'image') return String(sel.path[0]);
+  const alt = IMAGES.find((i) => i.key === sel.key)?.alt;
+  return alt ? alt.split('.')[0] : sel.key.startsWith('practice') ? 'practice' : 'images';
 }
 
-function showSection(id: string) {
-  if (id === sectionId) return;
+/** Short name for an element: its tag on the page and the inspector title. */
+function selLabel(sel: Selection): string {
+  if (sel.kind === 'image') return IMAGES.find((i) => i.key === sel.key)?.label ?? 'Photo';
+  if (sel.kind === 'title') return 'Heading';
+  const last = sel.path[sel.path.length - 1];
+  if (typeof last !== 'number') return labelFor(String(last));
+  const list = sel.path.slice(0, -1);
+  return `${labelFor(String(list[list.length - 1]))} · ${itemLabel(pathKey(list))} ${last + 1}`;
+}
+
+const KIND_ICON: Record<Selection['kind'], string> = { text: 'T', title: 'H', image: '▣' };
+
+function renderInspector(info: Inspect): HTMLElement {
+  const sel = info.sel;
+  const copyKey = fileKey(page, lang);
+  const settingsKey = fileKey(page, 'settings');
+  const section = SECTIONS.find((s) => s.id === sectionOf(sel));
+
+  // Breadcrumb: section › list item (e.g. FAQ › Question 3).
+  const crumbs = [section?.label ?? 'Page'];
+  let itemPath: Path | null = null;
+  const selPath: Path = sel.kind === 'image' ? [] : sel.path;
+  if (sel.kind !== 'image') {
+    const i = sel.path.findIndex((p, j) => typeof p === 'number' && j < sel.path.length - 1);
+    if (i > 0) {
+      itemPath = sel.path.slice(0, i + 1);
+      crumbs.push(`${itemLabel(pathKey(sel.path.slice(0, i)))} ${(sel.path[i] as number) + 1}`);
+    }
+  }
+
+  const group = (title: string, ...children: Child[]) =>
+    h('section', { class: 'insp__group' }, h('h2', { class: 'insp__label' }, title), ...children);
+
+  const out = h(
+    'div',
+    { class: 'insp' },
+    h('header', { class: 'insp__head' },
+      h('span', { class: `insp__icon insp__icon--${sel.kind}`, 'aria-hidden': 'true' }, KIND_ICON[sel.kind]),
+      h('div', { class: 'insp__titles' }, h('p', { class: 'insp__crumb' }, crumbs.join(' › ')), h('h1', {}, selLabel(sel))),
+      h('button', { type: 'button', class: 'icon-btn insp__close', title: 'Deselect (Esc)', 'aria-label': 'Deselect', onclick: clearSelection }, '×'),
+    ),
+  );
+
+  // Content
+  if (sel.kind === 'text') out.append(group('Content', textField(copyKey, sel.path, 'Text')));
+  else if (sel.kind === 'title') out.append(group('Content', titleField(copyKey, sel.path, 'Heading')));
+  else {
+    const def = IMAGES.find((i) => i.key === sel.key)!;
+    out.append(
+      group('Image',
+        imageCard(def, { large: true }),
+        h('p', { class: 'f__hint' }, `${def.shape}. Large photos are resized automatically. Drop a file on the preview, or double-click the photo on the page.`),
+        def.alt && textField(copyKey, def.alt.split('.'), 'Description (read by screen readers)'),
+      ),
+    );
+  }
+
+  // Colours this element is drawn with
+  const rows = info.colors
+    .map(({ role, key }) => {
+      const c = COLORS.find((x) => x.key === key);
+      return c && colorRow(c, role);
+    })
+    .filter(Boolean) as HTMLElement[];
+  if (rows.length)
+    out.append(group('Colours', h('div', { class: 'swatches' }, ...rows), h('p', { class: 'f__hint' }, 'These are brand colours: a change applies everywhere the colour is used.')));
+  else if (sel.kind !== 'image')
+    out.append(group('Colours', h('p', { class: 'f__hint' }, 'This element’s colour is part of the design, not a brand colour. '), h('button', { type: 'button', class: 'link-btn', onclick: () => openSection('colors') }, 'See all brand colours →')));
+
+  // Link
+  if (info.link) {
+    const value = ((file(settingsKey).data as JsonObject).firm as JsonObject)[info.link];
+    out.append(group('Link', renderValue(settingsKey, ['firm', info.link], value, labelFor(info.link)), h('p', { class: 'f__hint' }, 'Where this goes when clicked. Applies to the whole site.')));
+  }
+
+  // The rest of the same list item (e.g. the answer, when a question is selected)
+  if (itemPath) {
+    const item = getAt(file(copyKey).data, itemPath) as JsonObject;
+    const others = Object.entries(item)
+      .filter(([k]) => k !== selPath[itemPath!.length])
+      .map(([k, v]) => renderValue(copyKey, [...itemPath!, k], v, labelFor(k)));
+    if (others.some(Boolean)) out.append(group(`More in ${crumbs[crumbs.length - 1]}`, ...others));
+  }
+
+  if (section)
+    out.append(
+      h('div', { class: 'insp__foot' },
+        h('button', { type: 'button', class: 'btn btn--small', onclick: () => openSection(section.id) }, `Edit all of “${section.label}”`),
+      ),
+    );
+  return out;
+}
+
+function clearSelection() {
+  if (!selection) return;
+  selection = null;
+  preview?.setSelected(null);
+  renderPanel();
+  refreshChrome();
+}
+
+/** Show a section's form in the side panel (from the Navigator), scrolling the page to it. */
+function openSection(id: string) {
+  selection = null;
+  preview?.setSelected(null);
   sectionId = id;
-  $<HTMLSelectElement>('#section').value = id;
   renderPanel();
   refreshChrome();
   $('#panel').scrollTop = 0;
+  const anchor = SECTIONS.find((s) => s.id === id)?.anchor;
+  if (anchor) preview?.scrollTo(anchor);
 }
 
-/** Something on the page was clicked: open its section and point at its field. */
-function focusField(path: Path) {
-  const section = String(path[0]);
-  if (SECTIONS.some((s) => s.id === section)) showSection(section);
-  const field = document.querySelector<HTMLElement>(`#panel [data-path="${CSS.escape(pathKey(path))}"]`);
-  if (!field) return;
-  document.querySelectorAll('.f.is-focus').forEach((el) => el.classList.remove('is-focus'));
-  field.classList.add('is-focus');
-  field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+/** Left column: every section, grouped, with a dot on the ones with unsaved changes. */
+function renderNav() {
+  const nav = $('#nav');
+  const focused = (document.activeElement as HTMLElement | null)?.dataset.section;
+  nav.replaceChildren(
+    ...Object.entries(GROUPS).map(([group, label]) =>
+      h('div', { class: 'navi__group' },
+        h('p', { class: 'navi__label' }, label),
+        ...SECTIONS.filter((s) => s.group === group).map((s) => {
+          const changed = sectionHasChanges(s);
+          return h('button', {
+            type: 'button',
+            class: `navi__item${s.id === sectionId ? ' is-current' : ''}`,
+            'data-section': s.id,
+            'aria-current': s.id === sectionId && !selection ? 'true' : undefined,
+            onclick: () => openSection(s.id),
+          },
+            h('span', { class: `navi__icon navi__icon--${s.kind}`, 'aria-hidden': 'true' }),
+            h('span', { class: 'navi__text' }, s.label),
+            changed && h('span', { class: 'navi__dot', title: 'Unsaved changes' }),
+          );
+        }),
+      ),
+    ),
+  );
+  if (focused) nav.querySelector<HTMLElement>(`[data-section="${focused}"]`)?.focus();
 }
 
 function previewUrl() {
@@ -740,14 +887,8 @@ function refreshChrome() {
     else setStatus('Everything is live', 'idle');
   }
 
-  for (const option of $<HTMLSelectElement>('#page').options) {
-    const p = PAGES.find((x) => x.id === option.value)!;
-    option.textContent = p.label + (pageHasChanges(p.id) ? '  •' : '');
-  }
-  for (const option of $<HTMLSelectElement>('#section').options) {
-    const def = SECTIONS.find((s) => s.id === option.value)!;
-    option.textContent = def.label + (sectionHasChanges(def) ? '  •' : '');
-  }
+  pageSelect.setOptions(PAGES.map((p) => ({ value: p.id, label: p.label, badge: pageHasChanges(p.id) ? '•' : undefined })));
+  renderNav();
 
   const langSwitch = $('#lang');
   langSwitch.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -1049,7 +1190,23 @@ function startEditor() {
       }
       refreshChrome();
     },
-    select: (path) => focusField(path),
+    select: (info) => {
+      const same = selection && selKey(selection.sel) === selKey(info.sel);
+      selection = info;
+      if (same) return;
+      const section = sectionOf(info.sel);
+      if (SECTIONS.some((s) => s.id === section)) sectionId = section;
+      renderPanel();
+      refreshChrome();
+      $('#panel').scrollTop = 0;
+    },
+    deselect: () => {
+      if (!selection) return;
+      selection = null;
+      renderPanel();
+      refreshChrome();
+    },
+    label: selLabel,
     pickImage,
     changed: (path) => {
       const f = file(fileKey(page, lang));
@@ -1066,24 +1223,29 @@ function startEditor() {
     imageSrc,
   });
   preview.load(previewUrl());
-  renderSectionSelect();
   renderPanel();
   refreshChrome();
 }
 
 function init() {
   if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#reset-key').textContent = '⌥ Option';
-  const pageSelect = $<HTMLSelectElement>('#page');
-  for (const p of PAGES) pageSelect.append(h('option', { value: p.id }, p.label));
-  pageSelect.addEventListener('change', () => {
-    page = pageSelect.value as PageId;
-    renderPanel();
-    refreshChrome();
-    preview.load(previewUrl());
+  pageSelect = customSelect({
+    label: 'Page',
+    value: page,
+    options: PAGES.map((p) => ({ value: p.id, label: p.label })),
+    onChange: (v) => {
+      page = v as PageId;
+      selection = null;
+      renderPanel();
+      refreshChrome();
+      preview.load(previewUrl());
+    },
   });
+  const pageWrap = $('#page-wrap');
+  pageWrap.append(pageSelect.el);
 
   // One page and one language: hide the switchers instead of showing a single option.
-  pageSelect.closest('label')!.hidden = PAGES.length < 2;
+  pageWrap.hidden = PAGES.length < 2;
 
   const langSwitch = $('#lang');
   langSwitch.hidden = LANGS.length < 2;
@@ -1103,7 +1265,6 @@ function init() {
     );
   }
 
-  $<HTMLSelectElement>('#section').addEventListener('change', (e) => showSection((e.target as HTMLSelectElement).value));
 
   const modeSwitch = $('#mode');
   modeSwitch.addEventListener('click', (e) => {
@@ -1143,6 +1304,11 @@ function init() {
   });
 
   document.addEventListener('keydown', (e) => {
+    // Escape outside a field (and not closing a dropdown) deselects the element.
+    if (e.key === 'Escape' && !e.defaultPrevented && selection && !(e.target as Element).closest('input, textarea, .save')) {
+      clearSelection();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
       void runSave('commit');
