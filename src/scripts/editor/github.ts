@@ -1,6 +1,7 @@
 /**
- * Minimal GitHub REST client for the /edit panel. Runs in the browser with a
- * fine-grained personal access token (Contents: read & write on this repo).
+ * Minimal GitHub REST client for the /edit panel. Requests go to the site's
+ * own /api/edit/github route, which checks the editor's sign-in cookie and adds
+ * the GitHub access key on the server (see src/server/editor-auth.ts).
  *
  * "Commit" saves edits on the `editor-drafts` branch, which is not deployed.
  * "Push" fast-forwards `main` to that branch; Cloudflare deploys `main`.
@@ -8,7 +9,7 @@
 
 export const REPO = { owner: 'subankar406', name: 'Ruya-Law', branch: 'main', drafts: 'editor-drafts' } as const;
 
-const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+const API = '/api/edit/github';
 
 export class GitHubError extends Error {
   constructor(
@@ -46,18 +47,12 @@ function decodeBase64Utf8(b64: string): string {
 }
 
 export class GitHub {
-  constructor(private readonly token: string) {}
-
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(path.startsWith('https://') ? path : API + path, {
+    const res = await fetch(API + path, {
       ...init,
       cache: 'no-store',
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${this.token}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      },
+      credentials: 'same-origin',
+      headers: init.body ? { 'Content-Type': 'application/json' } : {},
     });
     if (!res.ok) {
       let message = res.statusText;
@@ -73,7 +68,7 @@ export class GitHub {
     return (body ? JSON.parse(body) : undefined) as T;
   }
 
-  /** Confirms the token can see the repository. */
+  /** Confirms the server's access key can see the repository. */
   async checkAccess(): Promise<void> {
     await this.request('');
   }

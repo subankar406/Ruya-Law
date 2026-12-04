@@ -45,7 +45,8 @@ interface Upload {
   previous: string;
 }
 
-const TOKEN_KEY = 'ruya-law-editor-token';
+/** Where older versions kept a GitHub access key in the browser; cleared on load. */
+const OLD_TOKEN_KEY = 'ruya-law-editor-token';
 const MAX_IMAGE_EDGE = 2400;
 
 /* ---------------------------------------------------------------- state */
@@ -946,8 +947,9 @@ function commitMessage(): string {
 }
 
 function saveError(err: unknown): string {
+  if (err instanceof GitHubError && err.status === 401) return 'Your session has ended. Reload the page and sign in again (unsaved edits will be lost).';
   if (err instanceof GitHubError && (err.status === 403 || err.status === 404))
-    return `Your access key can’t write to the site. It needs “Contents: Read and write” permission on the ${REPO.name} repository.`;
+    return `The site’s GitHub access key can’t write to the site. Ask your developer to give it “Contents: Read and write” permission on the ${REPO.name} repository.`;
   return err instanceof Error ? err.message : 'Something went wrong.';
 }
 
@@ -1089,26 +1091,41 @@ function discard() {
 
 /* -------------------------------------------------------------- connect */
 
-function storedToken(): string | null {
+/** Signs in with the shared editor password; the server sets a session cookie. */
+async function signIn(password: string, remember: boolean): Promise<void> {
+  let res: Response;
   try {
-    return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
+    res = await fetch('/api/edit/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, remember }),
+    });
   } catch {
-    return null;
+    throw new ConnectError('Couldn’t reach the site. Check your internet connection and try again.');
+  }
+  if (res.ok) return;
+  let message = 'Couldn’t sign in. Try again.';
+  try {
+    message = (await res.json()).message ?? message;
+  } catch {
+    /* keep the default */
+  }
+  throw new ConnectError(message);
+}
+
+async function hasSession(): Promise<boolean> {
+  try {
+    return (await fetch('/api/edit/session', { credentials: 'same-origin', cache: 'no-store' })).ok;
+  } catch {
+    return false;
   }
 }
 
-function storeToken(token: string, remember: boolean) {
+function forgetOldToken() {
   try {
-    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
-  } catch {
-    /* storage unavailable: the key lasts for this visit only */
-  }
-}
-
-function forgetToken() {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(OLD_TOKEN_KEY);
+    sessionStorage.removeItem(OLD_TOKEN_KEY);
   } catch {
     /* ignore */
   }
@@ -1130,14 +1147,14 @@ async function step<T>(run: () => Promise<T>, messages: { 403?: string; 404?: st
   }
 }
 
-async function connect(token: string): Promise<void> {
-  const client = new GitHub(token);
+async function connect(): Promise<void> {
+  const client = new GitHub();
   const repo = `${REPO.owner}/${REPO.name}`;
-  const cantSee = `That key can’t see the ${repo} repository. When creating it, choose “Only select repositories” and pick ${REPO.name}.`;
+  const cantSee = `The site’s GitHub access key can’t see the ${repo} repository. Ask your developer to check it.`;
   await step(() => client.checkAccess(), { 403: cantSee, 404: cantSee });
   // Edit on the drafts branch, so committed-but-not-pushed changes carry over between visits.
   await step(() => client.syncDrafts(), {
-    403: `That key can read ${repo} but can’t save to it. Under Repository permissions, set Contents to “Read and write”.`,
+    403: `The site’s GitHub access key can read ${repo} but can’t save to it. Ask your developer to set its Contents permission to “Read and write”.`,
     404: `The site isn’t set up for editing yet: the “${REPO.branch}” branch doesn’t exist in ${repo}. Ask your developer to push the site to “${REPO.branch}”.`,
   });
   const [loaded, waiting] = await Promise.all([
@@ -1165,12 +1182,11 @@ async function connect(token: string): Promise<void> {
 function connectError(err: unknown): string {
   if (err instanceof ConnectError) return err.message;
   if (err instanceof GitHubError) {
-    if (err.status === 401) return 'That access key didn’t work. Check you copied all of it, and that it hasn’t expired.';
-    if (err.status === 403 || err.status === 404)
-      return `That key can’t see the ${REPO.owner}/${REPO.name} repository. When creating it, choose “Only select repositories” and pick ${REPO.name}.`;
+    if (err.status === 401) return 'Your session has ended. Sign in again.';
+    if (err.status === 403 || err.status === 404) return `The site’s GitHub access key can’t see the ${REPO.owner}/${REPO.name} repository. Ask your developer to check it.`;
     return err.message;
   }
-  return 'Couldn’t reach GitHub. Check your internet connection and try again.';
+  return 'Couldn’t reach the site. Check your internet connection and try again.';
 }
 
 function startEditor() {
@@ -1299,8 +1315,7 @@ function init() {
   $('#discard').addEventListener('click', discard);
   $('#signout').addEventListener('click', () => {
     if (totalChanges() && !confirm('You have unsaved changes. Sign out anyway?')) return;
-    forgetToken();
-    location.reload();
+    void fetch('/api/edit/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => location.reload());
   });
 
   document.addEventListener('keydown', (e) => {
@@ -1319,18 +1334,30 @@ function init() {
   });
 
   const form = $<HTMLFormElement>('#connect-form');
+  const passwordInput = $<HTMLInputElement>('#password');
+  const pwToggle = $<HTMLButtonElement>('#pw-toggle');
+  pwToggle.addEventListener('click', () => {
+    const show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    pwToggle.setAttribute('aria-pressed', String(show));
+    pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    // Keep typing where it was.
+    const end = passwordInput.value.length;
+    passwordInput.focus();
+    passwordInput.setSelectionRange(end, end);
+  });
   const error = $('#connect-error');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const token = $<HTMLInputElement>('#token').value.trim();
-    if (!token) return;
-    const button = form.querySelector('button')!;
+    const password = $<HTMLInputElement>('#password').value;
+    if (!password) return;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     button.disabled = true;
     button.textContent = 'Connecting…';
     error.hidden = true;
     try {
-      await connect(token);
-      storeToken(token, $<HTMLInputElement>('#remember').checked);
+      await signIn(password, $<HTMLInputElement>('#remember').checked);
+      await connect();
       startEditor();
     } catch (err) {
       error.textContent = connectError(err);
@@ -1341,20 +1368,26 @@ function init() {
     }
   });
 
-  const saved = storedToken();
-  if (saved) {
-    $('#connect').hidden = true;
-    $('#loading').hidden = false;
-    connect(saved)
-      .then(startEditor)
-      .catch((err) => {
-        forgetToken();
+  forgetOldToken();
+  // Already signed in on this device: open the editor straight away.
+  $('#connect').hidden = true;
+  $('#loading').hidden = false;
+  hasSession()
+    .then(async (signedIn) => {
+      if (!signedIn) {
         $('#connect').hidden = false;
-        error.textContent = connectError(err);
-        error.hidden = false;
-      })
-      .finally(() => ($('#loading').hidden = true));
-  }
+        $<HTMLInputElement>('#password').focus();
+        return;
+      }
+      await connect();
+      startEditor();
+    })
+    .catch((err) => {
+      $('#connect').hidden = false;
+      error.textContent = connectError(err);
+      error.hidden = false;
+    })
+    .finally(() => ($('#loading').hidden = true));
 }
 
 init();
