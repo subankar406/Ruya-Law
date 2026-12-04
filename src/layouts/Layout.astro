@@ -2,8 +2,15 @@
 import '../styles/global.css';
 import { builtContent, colorOverrides, getCopy, isEditPreview } from '../content';
 
+interface Props {
+	/** Overrides the page title (defaults to the site title from the copy). */
+	title?: string;
+	noindex?: boolean;
+}
+
 const t = getCopy(Astro.url);
 const preview = isEditPreview(Astro.url);
+const { title = t.meta.title, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,8 +24,8 @@ const preview = isEditPreview(Astro.url);
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={t.meta.description} />
 		<meta name="theme-color" content="#1C2D4C" />
-		{preview && <meta name="robots" content="noindex, nofollow" />}
-		<title>{t.meta.title}</title>
+		{(preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
+		<title>{title}</title>
 		<!-- Past the design width (1780px), scale the whole page up uniformly instead of stretching it. -->
 		<script is:inline>
 			(function () {

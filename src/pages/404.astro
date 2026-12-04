@@ -1,0 +1,122 @@
+---
+/** Shown for any URL that doesn't exist. */
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Monogram from '../components/Monogram.astro';
+import { getCopy, telHref } from '../content';
+
+const t = getCopy(Astro.url);
+const d = t.details;
+---
+
+<Layout title={`Page not found | ${t.nav.brand}`} noindex>
+	<div class="nf">
+		<header class="bar">
+			<a href="/" class="brand">
+				<span class="brand-mark"><Image src={logo} alt="" height={48} densities={[1, 2]} loading="eager" /></span>
+				<span class="brand-name">{t.nav.brand}</span>
+			</a>
+		</header>
+
+		<main class="body">
+			<Monogram color="var(--color-navy)" strokeWidth={0.6} class="mark" />
+
+			<div class="copy">
+				<p class="eyebrow">Error 404</p>
+				<h1 class="h2">This page <span class="tone-muted">couldn’t be found.</span></h1>
+				<p class="lead">The link may be broken, or the page may have moved. Head back to the home page, or get in touch and we’ll help you find what you need.</p>
+				<div class="actions">
+					<Button variant="dark" href="/">Back to home</Button>
+					<Button variant="light" href="/#contact">{t.nav.contact}</Button>
+				</div>
+			</div>
+		</main>
+
+		<footer class="foot">
+			<span>© {new Date().getFullYear()} {t.nav.brand}</span>
+			<a href={telHref(d.phone)} class="ul-link">{d.phone}<span class="ul-1"></span><span class="ul-2"></span></a>
+		</footer>
+	</div>
+</Layout>
+
+<style>
+	.nf {
+		min-height: calc(100svh / var(--z));
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		overflow: clip;
+		position: relative;
+	}
+
+	.bar { padding: clamp(12px, 1.6vw, 18px) var(--gutter); position: relative; z-index: 1; }
+	.brand { display: inline-flex; align-items: center; gap: 12px; }
+	.brand-mark {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+	.brand-mark :global(img) { width: 48px; height: 48px; object-fit: cover; object-position: left; }
+	.brand-name { font-size: 20px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+
+	.body {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		padding: clamp(48px, 8vw, 96px) var(--gutter);
+		position: relative;
+	}
+	/* Oversized outline of the monogram, bleeding off the right edge. */
+	.body :global(.mark) {
+		position: absolute;
+		right: calc(var(--gutter) * -1);
+		top: 50%;
+		height: min(120%, 760px);
+		width: auto;
+		transform: translateY(-50%);
+		opacity: 0.12;
+		pointer-events: none;
+	}
+
+	.copy { max-width: 640px; position: relative; }
+	.eyebrow {
+		margin: 0 0 20px;
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-navy);
+	}
+	.h2 { text-wrap: balance; }
+	.lead { margin-top: 20px; max-width: 520px; }
+	.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; font-size: 16px; }
+
+	.foot {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 24px var(--gutter);
+		border-top: 1px solid var(--line-soft);
+		font-size: 15px;
+		color: var(--muted);
+		position: relative;
+	}
+	/* Underline only on hover, as in the site footer. */
+	.foot .ul-1 { display: none; }
+	.foot .ul-2 { transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.65, 0, .35, 1); }
+	@media (hover: hover) {
+		.foot .ul-link:hover .ul-2 { transform: scaleX(1); transform-origin: left; transition-delay: 0s; }
+	}
+
+	@media (max-width: 639px) {
+		.h2 { font-size: 32px; }
+		.body :global(.mark) { height: 70%; right: -30%; opacity: 0.08; }
+		.foot { flex-direction: column; align-items: flex-start; }
+	}
+</style>
