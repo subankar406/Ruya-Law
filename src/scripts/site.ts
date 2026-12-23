@@ -131,6 +131,42 @@ function initFaq() {
 	});
 }
 
+/* ---------------- Contact form ---------------- */
+function initContactForm() {
+	const form = $<HTMLFormElement>('[data-contact-form]');
+	if (!form) return;
+	const submit = $<HTMLButtonElement>('[data-contact-submit]', form)!;
+	const label = $('[data-btn-label]', submit)!;
+	const error = $('[data-contact-error]', form)!;
+	const success = $('[data-contact-success]')!;
+	const idle = label.textContent ?? '';
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		error.hidden = true;
+		if (!form.checkValidity()) {
+			form.classList.add('was-validated');
+			form.reportValidity();
+			return;
+		}
+		submit.disabled = true;
+		label.textContent = submit.dataset.sending ?? idle;
+		try {
+			const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+			if (!res.ok) throw new Error(String(res.status));
+			form.hidden = true;
+			success.hidden = false;
+			success.focus({ preventScroll: true });
+			success.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+		} catch {
+			error.hidden = false;
+		} finally {
+			submit.disabled = false;
+			label.textContent = idle;
+		}
+	});
+}
+
 /* ---------------- Testimonials carousel ---------------- */
 function initCarousel() {
 	const viewport = $('[data-carousel]');
@@ -379,6 +415,7 @@ initMenu();
 initBio();
 initPractice();
 initFaq();
+initContactForm();
 initCarousel();
 initFit();
 if (!reduceMotion && !editPreview) initMotion();

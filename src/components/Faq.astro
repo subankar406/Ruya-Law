@@ -26,7 +26,7 @@ const t = getCopy(Astro.url);
 							</button>
 							<div class="a-wrap" id={`faq-a-${i}`} aria-hidden={open ? 'false' : 'true'}>
 								<div class="a-clip">
-									<p class="a" data-faq-a>{f.a}</p>
+									<p class="a" data-faq-a set:html={f.a} />
 								</div>
 							</div>
 						</div>
@@ -94,6 +94,7 @@ const t = getCopy(Astro.url);
 		transform: translateY(-8px);
 		transition: opacity .45s ease, transform .55s var(--ease-soft);
 	}
+	.a :global(strong) { font-weight: 600; color: var(--color-ink); }
 	.is-open .q-icon { background: var(--color-navy); color: #fff; }
 	.is-open .q-icon svg { transform: rotate(45deg); }
 	.is-open .a-wrap { grid-template-rows: 1fr; }
